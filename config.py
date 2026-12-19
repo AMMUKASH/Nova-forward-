@@ -22,7 +22,8 @@ FSUB_CHANNELS: List[Dict[str, str]] = [
     {"username": "NovaBot_Update", "title": "ɴᴏᴠᴀ ᴜᴘᴅᴀᴛᴇ", "url": "https://t.me/NovaBot_Update"},
 ]
 
-DEFAULT_REACTIONS: List[str] = ["👍", "❤️", "🔥", "🎉", "🤩", "👏"]
+# Default auto-reactions (owner /setreact se change kar sakta hai)
+DEFAULT_REACTIONS: List[str] = ["😍", "💗", "🌚", "😡", "🔥", "👍"]
 
 PORT: int = int(os.getenv("PORT", "10000"))
 HOST: str = "0.0.0.0"
