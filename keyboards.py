@@ -33,17 +33,17 @@ def build_dynamic_keyboard(
     return InlineKeyboardMarkup(rows)
 
 
-def channel_help_menu(admin_channels: Dict[str, str] | None = None) -> InlineKeyboardMarkup:
+def channel_help_menu(admin_channels: Optional[Dict[str, str]] = None) -> InlineKeyboardMarkup:
     add_url = f"https://t.me/{BOT_USERNAME}?startchannel=true"
     defs = [
         [{"text": "➕ ᴀᴅᴅ ᴄʜᴀɴɴᴇʟ", "url": add_url}],
         [
-            {"text": "📢 ᴜᴘᴅᴀᴛᴇ", "url": UPDATES_URL},
-            {"text": "💬 sᴜᴘᴘᴏʀᴛ", "url": SUPPORT_URL},
-        ],
-        [{"text": "📘 ʜᴇʟᴘ & ᴄᴏᴍᴍᴀɴᴅs", "callback_data": "menu_cmds"}],
-        [
+            {"text": "✉️ ᴄʀᴇᴀᴛᴇ ᴘᴏsᴛs", "callback_data": "create_post"},
             {"text": "👑 ᴏᴡɴᴇʀ", "url": OWNER_URL},
+        ],
+        [{"text": "📘 ʜᴇʟᴘ ᴍᴇɴᴜ & ᴄᴏᴍᴍᴀɴᴅs", "callback_data": "menu_cmds"}],
+        [
+            {"text": "📢 ᴜᴘᴅᴀᴛᴇ", "url": UPDATES_URL},
             {"text": "💬 sᴜᴘᴘᴏʀᴛ", "url": SUPPORT_URL},
         ],
     ]
@@ -68,6 +68,16 @@ def command_guide_keyboard(action_callback: str) -> InlineKeyboardMarkup:
         [{"text": "▶️ ᴏᴘᴇɴ ꜰᴇᴀᴛᴜʀᴇ", "callback_data": action_callback}],
     ]
     return build_dynamic_keyboard(defs, include_back="menu_cmds")
+
+
+def confirm_edit_keyboard() -> InlineKeyboardMarkup:
+    defs = [
+        [
+            {"text": "✅ ᴄᴏɴꜰɪʀᴍ ᴇᴅɪᴛ", "callback_data": "confirm_edit_post"},
+            {"text": "❌ ᴄᴀɴᴄᴇʟ", "callback_data": "cancel_edit_post"},
+        ]
+    ]
+    return build_dynamic_keyboard(defs, include_back="back_menu")
 
 
 def send_target_keyboard(admin_channels: Dict[str, str]) -> InlineKeyboardMarkup:
