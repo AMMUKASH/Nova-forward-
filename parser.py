@@ -37,12 +37,6 @@ def extract_emojis(raw_text: str) -> List[str]:
 
 
 def parse_reaction_rows(raw_text: str) -> Tuple[List[List[str]], List[str]]:
-    """
-    Supports:
-      💗 / 💗
-      🥵 / 😅 / 💗
-    Returns (rows_of_emojis, flat_unique_emojis)
-    """
     rows: List[List[str]] = []
     flat: List[str] = []
     for line in (raw_text or "").splitlines():
