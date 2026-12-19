@@ -36,6 +36,35 @@ def extract_emojis(raw_text: str) -> List[str]:
     return cleaned
 
 
+def parse_reaction_rows(raw_text: str) -> Tuple[List[List[str]], List[str]]:
+    """
+    Supports:
+      💗 / 💗
+      🥵 / 😅 / 💗
+    Returns (rows_of_emojis, flat_unique_emojis)
+    """
+    rows: List[List[str]] = []
+    flat: List[str] = []
+    for line in (raw_text or "").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        parts = re.split(r"\s*(?:/|\|\||&&)\s*", line)
+        row_emojis: List[str] = []
+        for p in parts:
+            found = extract_emojis(p)
+            if found:
+                row_emojis.extend(found)
+        if not row_emojis:
+            row_emojis = extract_emojis(line)
+        if row_emojis:
+            rows.append(row_emojis)
+            for e in row_emojis:
+                if e not in flat:
+                    flat.append(e)
+    return rows, flat
+
+
 def make_button(btn: Btn) -> InlineKeyboardButton:
     kwargs = {}
     if btn.url:
