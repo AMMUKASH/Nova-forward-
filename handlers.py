@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 import json
 import os
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 from telegram import (
     Bot,
     ChatMemberUpdated,
@@ -166,8 +166,8 @@ def _get_mongo_collection():
     try:
         from pymongo import MongoClient
 
-        client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=3000)
-        _MONGO_COLLECTION = client["nova_fwd_bot"]["state"]
+        client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=4000)
+        _MONGO_COLLECTION = client["nova_bot"]["state"]
         return _MONGO_COLLECTION
     except Exception:
         return None
@@ -285,6 +285,29 @@ async def sync_admin_channels_on_startup(bot: Bot) -> None:
     save_state(state)
 
 
+async def get_user_admin_channels(user_id: int, bot: Bot) -> Dict[str, str]:
+    all_channels = get_admin_channels()
+    if user_id == OWNER_ID:
+        return all_channels
+
+    allowed: Dict[str, str] = {}
+    for cid_str, title in all_channels.items():
+        try:
+            cid = int(cid_str)
+            member = await bot.get_chat_member(cid, user_id)
+            if member.status in ("administrator", "creator"):
+                allowed[cid_str] = title
+        except TelegramError:
+            continue
+    return allowed
+
+
+async def is_user_allowed(user_id: int, bot: Bot) -> bool:
+    if user_id == OWNER_ID:
+        return True
+    return bool(await get_user_admin_channels(user_id, bot))
+
+
 async def get_missing_fsub_channels(user_id: int, bot: Bot) -> List[Dict[str, str]]:
     if user_id == OWNER_ID:
         return []
@@ -362,7 +385,7 @@ async def _publish_draft_to_channel(
     context: ContextTypes.DEFAULT_TYPE,
     cid: int,
     draft: Dict[str, Any],
-    override_reactions: List[str] | None = None,
+    override_reactions: Optional[List[str]] = None,
 ) -> None:
     markup = _build_post_markup(draft)
     active_reactions = (
@@ -456,7 +479,7 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         )
         return
 
-    admin_channels = get_admin_channels()
+    admin_channels = await get_user_admin_channels(user.id, context.bot)
     context.user_data["step"] = None
     if START_IMAGE.startswith("http"):
         await msg.reply_photo(
@@ -481,6 +504,42 @@ async def stat_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.effective_message.reply_text(_stats_text(), parse_mode="HTML", reply_markup=stats_keyboard())
 
 
+async def syncch_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    user = update.effective_user
+    msg = update.effective_message
+    if not user or not msg or user.id != OWNER_ID:
+        return
+
+    state = load_state()
+    channels: Dict[str, str] = _filter_channels_only(dict(state.get("admin_channels", {})))
+    for arg in context.args or []:
+        arg = arg.strip()
+        if arg.lstrip("-").isdigit():
+            channels[arg] = arg
+
+    me = await context.bot.get_me()
+    synced: Dict[str, str] = {}
+    for cid_str, old_title in channels.items():
+        try:
+            cid = int(cid_str)
+            chat = await context.bot.get_chat(cid)
+            if chat.type != "channel":
+                continue
+            member = await context.bot.get_chat_member(cid, me.id)
+            if member.status in ("administrator", "creator"):
+                synced[str(cid)] = chat.title or old_title
+        except TelegramError:
+            continue
+
+    state["admin_channels"] = synced
+    save_state(state)
+    await msg.reply_text(
+        f"<blockquote>✅ <b>sʏɴᴄᴇᴅ ᴄʜᴀɴɴᴇʟs: {len(synced)}</b></blockquote>",
+        parse_mode="HTML",
+        reply_markup=channel_help_menu(synced),
+    )
+
+
 async def guide_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user = update.effective_user
     if not user:
@@ -495,11 +554,15 @@ async def guide_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 async def setreact_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user = update.effective_user
-    if not user or user.id != OWNER_ID:
+    msg = update.effective_message
+    if not user or not msg:
+        return
+    if not await is_user_allowed(user.id, context.bot):
+        await msg.reply_text("Pehle kisi channel me khud aur bot ko Admin banao!")
         return
     current = " ".join(load_state().get("reactions", DEFAULT_REACTIONS))
     context.user_data["step"] = "wait_reactions"
-    await update.effective_message.reply_text(
+    await msg.reply_text(
         f"<blockquote>🎭 <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ sᴇᴛᴛᴇʀ</b>\n• ᴄᴜʀʀᴇɴᴛ: <b>{current}</b>\n<code>💗 / 💗\n🥵 / 😅 / 💗</code></blockquote>",
         parse_mode="HTML",
         reply_markup=input_back_keyboard("back_menu"),
@@ -512,20 +575,58 @@ async def on_my_chat_member(update: Update, context: ContextTypes.DEFAULT_TYPE) 
         return
     if int(cmu.chat.id) == int(LOG_GROUP_ID):
         return
+
     is_admin = cmu.new_chat_member.status in ("administrator", "creator")
-    set_admin_channel(cmu.chat.id, cmu.chat.title or str(cmu.chat.id), is_admin)
-    if is_admin:
-        admin_channels = get_admin_channels()
+    channel_title = cmu.chat.title or str(cmu.chat.id)
+    set_admin_channel(cmu.chat.id, channel_title, is_admin)
+
+    if not is_admin:
+        return
+
+    actor = cmu.from_user
+    admin_channels = get_admin_channels()
+
+    if actor and not actor.is_bot:
+        context.user_data["draft"] = {
+            "reactions": False,
+            "pin": False,
+            "notify": True,
+            "buttons": [],
+            "reaction_rows": [],
+            "custom_reactions": [],
+            "target_channel_id": str(cmu.chat.id),
+        }
+        context.user_data["step"] = None
+        try:
+            await context.bot.send_message(
+                chat_id=actor.id,
+                text=(
+                    f"<blockquote>✅ <b>{channel_title}</b> ᴍᴇ ᴀᴅᴍɪɴ ʙᴀɴ ɢᴀʏᴀ!\n"
+                    "🔔 <b>sᴀʙᴋᴏ ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴ ʙʜᴇᴊɴᴀ ʜᴀɪ ʏᴀ ɴʜɪ?</b></blockquote>"
+                ),
+                parse_mode="HTML",
+                reply_markup=yes_no_keyboard("opt_notify", "back_menu"),
+            )
+        except TelegramError:
+            pass
+
+    if not actor or actor.id != OWNER_ID:
         try:
             await context.bot.send_message(
                 chat_id=OWNER_ID,
-                text=_menu_caption(admin_channels) + f"\n✅ <b>{cmu.chat.title}</b> ᴍᴇ ᴀᴅᴍɪɴ ʜᴏ ɢᴀʏᴀ!",
+                text=_menu_caption(admin_channels) + f"\n✅ <b>{channel_title}</b> ᴍᴇ ᴀᴅᴍɪɴ ʜᴏ ɢᴀʏᴀ!",
                 parse_mode="HTML",
                 reply_markup=channel_help_menu(admin_channels),
             )
         except TelegramError:
             pass
-        await send_log_page(context, "ᴀᴅᴅ ᴄʜᴀɴɴᴇʟ (ᴀᴜᴛᴏ)", cmu.from_user, f"• ᴄʜᴀɴɴᴇʟ: <b>{cmu.chat.title}</b>")
+
+    await send_log_page(
+        context,
+        "ᴀᴅᴅ ᴄʜᴀɴɴᴇʟ (ᴀᴜᴛᴏ)",
+        actor or cmu.new_chat_member.user,
+        f"• ᴄʜᴀɴɴᴇʟ: <b>{channel_title}</b>",
+    )
 
 
 async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -564,11 +665,15 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         await q.answer(popup_text, show_alert=True)
         return
 
-    if user.id != OWNER_ID:
+    if data in ("show_stats", "start_broadcast") and user.id != OWNER_ID:
         await q.answer("Owner only.", show_alert=True)
         return
 
-    admin_channels = get_admin_channels()
+    admin_channels = await get_user_admin_channels(user.id, context.bot)
+    public_nav = data in ("back_menu", "menu_cmds", "full_guide", "menu_guide") or data.startswith("guide_cmd:")
+    if not admin_channels and user.id != OWNER_ID and not public_nav:
+        await q.answer("Pehle kisi channel me khud aur bot ko Admin banao!", show_alert=True)
+        return
 
     if data == "menu_cmds":
         await q.message.reply_text(
@@ -692,7 +797,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
     if data == "create_post":
         if not admin_channels:
-            await q.answer("Pehle kisi channel me bot ko Admin banao!", show_alert=True)
+            await q.answer("Pehle kisi channel me khud aur bot ko Admin banao!", show_alert=True)
             return
         context.user_data["draft"] = {
             "reactions": False,
@@ -897,10 +1002,18 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     if not user or not msg:
         return
     record_user(user.id)
-    if user.id != OWNER_ID:
-        return
 
     step = context.user_data.get("step")
+    if not step:
+        return
+    if step == "wait_broadcast" and user.id != OWNER_ID:
+        await msg.reply_text("Owner only.")
+        return
+    if not await is_user_allowed(user.id, context.bot):
+        await msg.reply_text("Pehle kisi channel me khud aur bot ko Admin banao!")
+        return
+
+    admin_channels = await get_user_admin_channels(user.id, context.bot)
 
     if step == "wait_reactions":
         rows, flat = parse_reaction_rows(msg.text or "")
@@ -916,7 +1029,7 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         markup = (
             post_action_keyboard()
             if context.user_data.get("draft")
-            else channel_help_menu(get_admin_channels())
+            else channel_help_menu(admin_channels)
         )
         await msg.reply_text(
             f"<blockquote>✅ <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴs ᴜᴘᴅᴀᴛᴇᴅ!</b>\n{' '.join(flat)}</blockquote>",
@@ -938,7 +1051,7 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         draft["reaction_rows"] = rows
         cid = str(context.user_data.get("react_target_cid") or "")
         context.user_data["step"] = None
-        title = get_admin_channels().get(cid, "Channel")
+        title = admin_channels.get(cid, "Channel")
         await msg.reply_text(
             f"<blockquote>✅ <b>ʀᴇᴀᴄᴛɪᴏɴs sᴇᴛ</b>\n• <b>{title}</b></blockquote>",
             parse_mode="HTML",
@@ -976,7 +1089,7 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         markup = rows_to_markup(parse_buttons(msg.text or ""))
         await context.bot.edit_message_reply_markup(chat_id=chat_id, message_id=msg_id, reply_markup=markup)
         context.user_data["step"] = None
-        await msg.reply_text("<blockquote>✅ <b>ʙᴜᴛᴛᴏɴs ᴜᴘᴅᴀᴛᴇᴅ!</b></blockquote>", parse_mode="HTML", reply_markup=channel_help_menu(get_admin_channels()))
+        await msg.reply_text("<blockquote>✅ <b>ʙᴜᴛᴛᴏɴs ᴜᴘᴅᴀᴛᴇᴅ!</b></blockquote>", parse_mode="HTML", reply_markup=channel_help_menu(admin_channels))
         return
 
     if step == "wait_edit_media" and target and msg.photo:
@@ -984,7 +1097,7 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         media = InputMediaPhoto(media=msg.photo[-1].file_id, caption=msg.caption_html or "", parse_mode="HTML")
         await context.bot.edit_message_media(chat_id=chat_id, message_id=msg_id, media=media)
         context.user_data["step"] = None
-        await msg.reply_text("<blockquote>✅ <b>ɪᴍɢ + ᴄᴀᴘᴛɪᴏɴ ᴜᴘᴅᴀᴛᴇᴅ!</b></blockquote>", parse_mode="HTML", reply_markup=channel_help_menu(get_admin_channels()))
+        await msg.reply_text("<blockquote>✅ <b>ɪᴍɢ + ᴄᴀᴘᴛɪᴏɴ ᴜᴘᴅᴀᴛᴇᴅ!</b></blockquote>", parse_mode="HTML", reply_markup=channel_help_menu(admin_channels))
         return
 
     if step == "wait_edit_caption" and target:
@@ -995,7 +1108,7 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         except TelegramError:
             await context.bot.edit_message_text(chat_id=chat_id, message_id=msg_id, text=cap, parse_mode="HTML")
         context.user_data["step"] = None
-        await msg.reply_text("<blockquote>✅ <b>ᴄᴀᴘᴛɪᴏɴ ᴜᴘᴅᴀᴛᴇᴅ!</b></blockquote>", parse_mode="HTML", reply_markup=channel_help_menu(get_admin_channels()))
+        await msg.reply_text("<blockquote>✅ <b>ᴄᴀᴘᴛɪᴏɴ ᴜᴘᴅᴀᴛᴇᴅ!</b></blockquote>", parse_mode="HTML", reply_markup=channel_help_menu(admin_channels))
         return
 
     if step == "wait_broadcast":
@@ -1011,5 +1124,5 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         await msg.reply_text(
             f"<blockquote>📣 <b>ʙʀᴏᴀᴅᴄᴀsᴛ ᴅᴏɴᴇ: {sent}/{len(users)}</b></blockquote>",
             parse_mode="HTML",
-            reply_markup=channel_help_menu(get_admin_channels()),
+            reply_markup=channel_help_menu(admin_channels),
         )
