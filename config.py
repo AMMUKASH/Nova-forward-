@@ -22,7 +22,7 @@ FSUB_CHANNELS: List[Dict[str, str]] = [
     {"username": "NovaBot_Update", "title": "ɴᴏᴠᴀ ᴜᴘᴅᴀᴛᴇ", "url": "https://t.me/NovaBot_Update"},
 ]
 
-# Sirf channels ke liye; log group yahan nahi aayega
+# Sirf numeric -100... channel IDs daalo (log group automatically excluded rahega)
 SEED_ADMIN_CHANNELS: Dict[str, str] = {}
 
 DEFAULT_REACTIONS: List[str] = ["👍", "👎", "💗", "🥵", "😅"]
@@ -42,4 +42,11 @@ STYLE_MAP: Dict[str, str] = {
 
 VALID_BUTTON_STYLES = {"danger", "primary", "success"}
 STATE_FILE: str = os.getenv("STATE_FILE", "bot_state.json")
-MONGO_URI: str = os.getenv("MONGO_URI", "")
+
+# MongoDB Atlas persistence
+MONGO_URI: str = os.getenv(
+    "MONGO_URI",
+    "mongodb+srv://gyt31202_db_user:B3WGTyQXfiu4N17D@nova.xrm7mhz.mongodb.net/nova_bot?retryWrites=true&w=majority",
+)
+MONGO_DB_NAME: str = os.getenv("MONGO_DB_NAME", "nova_bot")
+MONGO_COLLECTION_NAME: str = os.getenv("MONGO_COLLECTION_NAME", "state")
