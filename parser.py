@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 import random
 import re
-from typing import List, Optional
+from typing import List, Optional, Tuple
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
 from config import STYLE_MAP, VALID_BUTTON_STYLES
 
@@ -22,12 +22,6 @@ def random_style() -> str:
 
 
 def extract_emojis(raw_text: str) -> List[str]:
-    """
-    Line ya multi-line text se kitne bhi emojis nikaalta hai:
-    Example:
-      😍 💗
-      🌚 😡
-    """
     if not raw_text:
         return []
     tokens = re.findall(
@@ -62,13 +56,6 @@ def make_button(btn: Btn) -> InlineKeyboardButton:
 
 
 def parse_buttons(raw_text: str) -> List[List[dict]]:
-    """
-    Unlimited rows & unlimited buttons per row:
-    - Label - https://t.me/link
-    - Label - popup: Alert text
-    - Emoji-only button: 😍 💗  (ya 😍 - https://t.me/link)
-    - Multiple in same line using && or |
-    """
     rows: List[List[dict]] = []
     for idx, line in enumerate(raw_text.strip().splitlines()):
         line = line.strip()
@@ -107,7 +94,6 @@ def parse_buttons(raw_text: str) -> List[List[dict]]:
                         "style": style,
                     })
             else:
-                # Emoji-only / standalone button (kitne bhi emojis ek button me)
                 emojis = extract_emojis(clean)
                 label = " ".join(emojis) if emojis else clean
                 row_items.append({
@@ -142,3 +128,14 @@ def rows_to_markup(rows: List[List[dict]]) -> Optional[InlineKeyboardMarkup]:
             )
         kb.append(kb_row)
     return InlineKeyboardMarkup(kb)
+
+
+def parse_post_link(link: str) -> Tuple[Optional[object], Optional[int]]:
+    link = (link or "").strip()
+    m_priv = re.search(r"t\.me/c/(\d+)/(\d+)", link)
+    if m_priv:
+        return int(f"-100{m_priv.group(1)}"), int(m_priv.group(2))
+    m_pub = re.search(r"t\.me/([A-Za-z0-9_]+)/(\d+)", link)
+    if m_pub:
+        return f"@{m_pub.group(1)}", int(m_pub.group(2))
+    return None, None
