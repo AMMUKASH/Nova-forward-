@@ -9,7 +9,15 @@ from telegram.ext import (
     filters,
 )
 from config import BOT_TOKEN
-from handlers import on_callback, on_message, on_my_chat_member, start_cmd
+from handlers import (
+    guide_cmd,
+    on_callback,
+    on_message,
+    on_my_chat_member,
+    setreact_cmd,
+    start_cmd,
+    stat_cmd,
+)
 from server import start_health_server
 
 
@@ -18,6 +26,10 @@ async def run_bot() -> None:
     app = Application.builder().token(BOT_TOKEN).build()
 
     app.add_handler(CommandHandler("start", start_cmd))
+    app.add_handler(CommandHandler("stat", stat_cmd))
+    app.add_handler(CommandHandler("stats", stat_cmd))
+    app.add_handler(CommandHandler("guide", guide_cmd))
+    app.add_handler(CommandHandler("setreact", setreact_cmd))
     app.add_handler(CallbackQueryHandler(on_callback))
     app.add_handler(ChatMemberHandler(on_my_chat_member, ChatMemberHandler.MY_CHAT_MEMBER))
     app.add_handler(MessageHandler(~filters.COMMAND, on_message))
