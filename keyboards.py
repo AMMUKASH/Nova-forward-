@@ -33,38 +33,41 @@ def build_dynamic_keyboard(
     return InlineKeyboardMarkup(rows)
 
 
-def channel_help_menu(admin_channels: Dict[str, str]) -> InlineKeyboardMarkup:
+def channel_help_menu(admin_channels: Dict[str, str] | None = None) -> InlineKeyboardMarkup:
     add_url = f"https://t.me/{BOT_USERNAME}?startchannel=true"
     defs = [
         [{"text": "➕ ᴀᴅᴅ ᴄʜᴀɴɴᴇʟ", "url": add_url}],
         [
-            {"text": "✉️ ᴄʀᴇᴀᴛᴇ ᴘᴏsᴛs", "callback_data": "create_post"},
-            {"text": "✏️ ᴇᴅɪᴛ ᴀʟʟ ᴘᴏsᴛ", "callback_data": "edit_post_link"},
-        ],
-        [
-            {"text": "🎭 ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ", "callback_data": "set_auto_reactions"},
-            {"text": "📘 ꜰᴜʟʟ ɢᴜɪᴅᴇ", "callback_data": "full_guide"},
-        ],
-        [
-            {"text": "🗂️ ᴍʏ ᴘᴏsᴛs", "callback_data": "my_posts"},
-            {"text": "📊 sᴛᴀᴛs", "callback_data": "show_stats"},
-        ],
-        [
-            {"text": "📣 ʙʀᴏᴀᴅᴄᴀsᴛ", "callback_data": "start_broadcast"},
             {"text": "📢 ᴜᴘᴅᴀᴛᴇ", "url": UPDATES_URL},
-        ],
-        [
             {"text": "💬 sᴜᴘᴘᴏʀᴛ", "url": SUPPORT_URL},
+        ],
+        [{"text": "📘 ʜᴇʟᴘ & ᴄᴏᴍᴍᴀɴᴅs", "callback_data": "menu_cmds"}],
+        [
             {"text": "👑 ᴏᴡɴᴇʀ", "url": OWNER_URL},
+            {"text": "💬 sᴜᴘᴘᴏʀᴛ", "url": SUPPORT_URL},
         ],
     ]
-    if admin_channels:
-        names = ", ".join(list(admin_channels.values())[:3])
-        defs.insert(
-            1,
-            [{"text": f"✅ ᴀᴅᴍɪɴ: {names[:36]}", "callback_data": "create_post"}],
-        )
     return build_dynamic_keyboard(defs)
+
+
+def help_commands_menu() -> InlineKeyboardMarkup:
+    defs = [
+        [{"text": "✉️ ᴄʀᴇᴀᴛᴇ ᴘᴏsᴛs", "callback_data": "guide_cmd:create_post"}],
+        [{"text": "✏️ ᴇᴅɪᴛ ᴀʟʟ ᴘᴏsᴛ", "callback_data": "guide_cmd:edit_post"}],
+        [{"text": "🎭 ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ", "callback_data": "guide_cmd:setreact"}],
+        [{"text": "🗂️ ᴍʏ ᴘᴏsᴛs", "callback_data": "guide_cmd:my_posts"}],
+        [{"text": "📊 sᴛᴀᴛs", "callback_data": "guide_cmd:stats"}],
+        [{"text": "📣 ʙʀᴏᴀᴅᴄᴀsᴛ", "callback_data": "guide_cmd:broadcast"}],
+        [{"text": "📘 ꜰᴜʟʟ ɢᴜɪᴅᴇ", "callback_data": "guide_cmd:full_guide"}],
+    ]
+    return build_dynamic_keyboard(defs, include_back="back_menu")
+
+
+def command_guide_keyboard(action_callback: str) -> InlineKeyboardMarkup:
+    defs = [
+        [{"text": "▶️ ᴏᴘᴇɴ ꜰᴇᴀᴛᴜʀᴇ", "callback_data": action_callback}],
+    ]
+    return build_dynamic_keyboard(defs, include_back="menu_cmds")
 
 
 def send_target_keyboard(admin_channels: Dict[str, str]) -> InlineKeyboardMarkup:
