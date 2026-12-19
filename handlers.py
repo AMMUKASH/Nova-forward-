@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 import json
 import os
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 from telegram import (
     Bot,
     ChatMemberUpdated,
@@ -26,9 +26,11 @@ from config import (
 from keyboards import (
     button_step_keyboard,
     channel_help_menu,
+    command_guide_keyboard,
     confirm_channel_keyboard,
     edit_type_keyboard,
     fsub_keyboard,
+    help_commands_menu,
     input_back_keyboard,
     post_action_keyboard,
     reaction_builder_keyboard,
@@ -98,6 +100,59 @@ REACTION_BUILDER_GUIDE = (
     "ᴇxᴀᴍᴘʟᴇ: <code>💗 / 💗</code> ʏᴀ <code>🥵 / 😅 / 💗</code>"
     "</blockquote>"
 )
+
+COMMAND_GUIDES: Dict[str, Tuple[str, str]] = {
+    "create_post": (
+        "<blockquote>"
+        "✉️ <b>ᴄʀᴇᴀᴛᴇ ᴘᴏsᴛs — ɢᴜɪᴅᴇ</b>\n"
+        "• ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴ ᴄʜᴜɴᴏ -> ɪᴍɢ+ᴄᴀᴘᴛɪᴏɴ ʏᴀ ᴄᴀᴘᴛɪᴏɴ ʙʜᴇᴊᴏ\n"
+        "• ᴜɴʟɪᴍɪᴛᴇᴅ ʙᴜᴛᴛᴏɴs/ᴘᴏᴘᴜᴘs -> ʀᴇᴀᴄᴛɪᴏɴ -> ᴘɪɴ -> ᴄʜᴀɴɴᴇʟ ᴄᴏɴꜰɪʀᴍ"
+        "</blockquote>",
+        "create_post",
+    ),
+    "edit_post": (
+        "<blockquote>"
+        "✏️ <b>ᴇᴅɪᴛ ᴀʟʟ ᴘᴏsᴛ — ɢᴜɪᴅᴇ</b>\n"
+        "• ᴋɪsɪ ʙʜɪ ᴄʜᴀɴɴᴇʟ ᴘᴏsᴛ ᴋᴀ ʟɪɴᴋ (<code>t.me/c/...</code> ʏᴀ <code>t.me/...</code>) ʙʜᴇᴊᴏ\n"
+        "• ʙᴜᴛᴛᴏɴs, ɪᴍɢ+ᴄᴀᴘᴛɪᴏɴ, ʏᴀ ᴄᴀᴘᴛɪᴏɴ ᴏɴʟʏ ᴇᴅɪᴛ ᴋᴀʀᴏ"
+        "</blockquote>",
+        "edit_post_link",
+    ),
+    "setreact": (
+        "<blockquote>"
+        "🎭 <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ — ɢᴜɪᴅᴇ</b>\n"
+        "• <code>/setreact</code> ʏᴀ ʙᴜᴛᴛᴏɴ sᴇ ᴀᴘɴᴇ ᴇᴍᴏᴊɪs sᴇᴛ ᴋᴀʀᴏ\n"
+        "• ꜰᴏʀᴍᴀᴛ: <code>💗 / 💗</code> ʏᴀ <code>🥵 / 😅 / 💗</code>"
+        "</blockquote>",
+        "set_auto_reactions",
+    ),
+    "my_posts": (
+        "<blockquote>"
+        "🗂️ <b>ᴍʏ ᴘᴏsᴛs — ɢᴜɪᴅᴇ</b>\n"
+        "• sᴀᴠᴇᴅ ᴅʀᴀꜰᴛs ᴋɪ ʟɪsᴛ ᴅᴇᴋʜᴏ\n"
+        "• ᴋɪsɪ ʙʜɪ ᴘᴏsᴛ ᴋᴏ ʟᴏᴀᴅ ᴋᴀʀᴋᴇ ᴄʜᴀɴɴᴇʟ ᴍᴇ ʙʜᴇᴊᴏ"
+        "</blockquote>",
+        "my_posts",
+    ),
+    "stats": (
+        "<blockquote>"
+        "📊 <b>sᴛᴀᴛs — ɢᴜɪᴅᴇ</b>\n"
+        "• <code>/stat</code> sᴇ ᴜsᴇʀs, ᴀᴅᴍɪɴ ᴄʜᴀɴɴᴇʟs, sᴀᴠᴇᴅ ᴘᴏsᴛs &amp; sᴇɴᴛ ᴄᴏᴜɴᴛ ᴅᴇᴋʜᴏ"
+        "</blockquote>",
+        "show_stats",
+    ),
+    "broadcast": (
+        "<blockquote>"
+        "📣 <b>ʙʀᴏᴀᴅᴄᴀsᴛ — ɢᴜɪᴅᴇ</b>\n"
+        "• ᴘʀɪᴠᴀᴛᴇ ʙᴏᴛ ᴜsᴇʀs ᴋᴏ ᴍᴇssᴀɢᴇ/ᴍᴇᴅɪᴀ ʙʀᴏᴀᴅᴄᴀsᴛ ᴋᴀʀᴏ"
+        "</blockquote>",
+        "start_broadcast",
+    ),
+    "full_guide": (
+        FULL_GUIDE_TEXT,
+        "create_post",
+    ),
+}
 
 _MONGO_COLLECTION = None
 
@@ -515,6 +570,30 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
     admin_channels = get_admin_channels()
 
+    if data == "menu_cmds":
+        await q.message.reply_text(
+            "<blockquote>📘 <b>ʜᴇʟᴘ &amp; ᴄᴏᴍᴍᴀɴᴅs</b>\nᴋɪsɪ ʙʜɪ ᴄᴏᴍᴍᴀɴᴅ ᴋᴀ ɢᴜɪᴅᴇ ᴅᴇᴋʜɴᴇ ᴋᴇ ʟɪʏᴇ ʙᴜᴛᴛᴏɴ ᴅᴀʙᴀᴏ:</blockquote>",
+            parse_mode="HTML",
+            reply_markup=help_commands_menu(),
+        )
+        await q.answer()
+        return
+
+    if data.startswith("guide_cmd:"):
+        key = data.split(":", 1)[1]
+        entry = COMMAND_GUIDES.get(key)
+        if not entry:
+            await q.answer("Guide not found.", show_alert=True)
+            return
+        guide_text, target_cb = entry
+        await q.message.reply_text(
+            guide_text,
+            parse_mode="HTML",
+            reply_markup=command_guide_keyboard(target_cb),
+        )
+        await q.answer()
+        return
+
     if data == "back_menu":
         context.user_data["step"] = None
         await q.message.reply_text(_menu_caption(admin_channels), parse_mode="HTML", reply_markup=channel_help_menu(admin_channels))
@@ -803,7 +882,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         await q.answer()
         return
 
-    if data in ("menu_guide", "menu_cmds"):
+    if data in ("menu_guide",):
         await q.message.reply_text(
             FULL_GUIDE_TEXT,
             parse_mode="HTML",
