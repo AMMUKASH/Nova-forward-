@@ -1,73 +1,85 @@
 from typing import Dict, List
-from telegram import InlineKeyboardMarkup
+from telegram import InlineKeyboardMarkup, KeyboardButton, ReplyKeyboardMarkup
 from config import BOT_USERNAME, FSUB_CHANNELS, OWNER_URL, SUPPORT_URL, UPDATES_URL
-from parser import Btn, make_button
+from parser import Btn, make_button, random_style
+
+
+def back_row(target: str = "back_menu") -> List[Btn]:
+    return [Btn("⬅️ ʙᴀᴄᴋ", callback_data=target, style=random_style())]
+
+
+def build_dynamic_keyboard(
+    button_defs: List[List[dict]],
+    include_back: Optional[str] = None,
+) -> InlineKeyboardMarkup:
+    """
+    Kisi bhi menu ya keyboard me unlimited rows & unlimited buttons add karne ke liye.
+    Item format: {"text": "...", "url": "..." | "callback_data": "...", "style": "danger|primary|success"}
+    """
+    rows = []
+    for row in button_defs:
+        kb_row = []
+        for item in row:
+            kb_row.append(
+                make_button(
+                    Btn(
+                        text=item["text"],
+                        url=item.get("url"),
+                        callback_data=item.get("callback_data"),
+                        style=item.get("style") or random_style(),
+                    )
+                )
+            )
+        if kb_row:
+            rows.append(kb_row)
+    if include_back:
+        rows.append([make_button(b) for b in back_row(include_back)])
+    return InlineKeyboardMarkup(rows)
+
+
+def reply_quick_keyboard(extra_rows: List[List[str]] | None = None) -> ReplyKeyboardMarkup:
+    """
+    Reply keyboard me bhi kitne bhi buttons add karne ke liye.
+    """
+    base = [
+        ["📝 ᴘᴏsᴛ ᴄʀᴇᴀᴛᴇ", "✏️ ᴇᴅɪᴛ ᴀʟʟ ᴘᴏsᴛ"],
+        ["🎭 ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ", "📘 ꜰᴜʟʟ ɢᴜɪᴅᴇ"],
+        ["📊 sᴛᴀᴛs", "📣 ʙʀᴏᴀᴅᴄᴀsᴛ"],
+    ]
+    if extra_rows:
+        base.extend(extra_rows)
+    return ReplyKeyboardMarkup(
+        [[KeyboardButton(t) for t in r] for r in base],
+        resize_keyboard=True,
+    )
 
 
 def channel_help_menu(admin_channels: Dict[str, str]) -> InlineKeyboardMarkup:
     add_url = f"https://t.me/{BOT_USERNAME}?startchannel=true"
-    rows = [
-        [make_button(Btn("➕ ᴀᴅᴅ ᴄʜᴀɴɴᴇʟ", url=add_url, style="primary"))],
+    defs = [
+        [{"text": "➕ ᴀᴅᴅ ᴄʜᴀɴɴᴇʟ", "url": add_url}],
         [
-            make_button(Btn("✉️ ᴄʀᴇᴀᴛᴇ ᴘᴏsᴛs", callback_data="create_post", style="success")),
-            make_button(Btn("🗂️ ᴍʏ ᴘᴏsᴛs", callback_data="my_posts", style="primary")),
+            {"text": "✉️ ᴄʀᴇᴀᴛᴇ ᴘᴏsᴛs", "callback_data": "create_post"},
+            {"text": "✏️ ᴇᴅɪᴛ ᴀʟʟ ᴘᴏsᴛ", "callback_data": "edit_post_link"},
         ],
         [
-            make_button(Btn("📚 ᴍᴜʟᴛɪᴘᴏsᴛ", callback_data="create_post", style="primary")),
-            make_button(Btn("🧾 ᴀᴜᴛᴏ-ᴄᴏᴍᴘʟᴇᴛᴇ", callback_data="menu_guide", style="primary")),
+            {"text": "🎭 ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ", "callback_data": "set_auto_reactions"},
+            {"text": "📘 ꜰᴜʟʟ ɢᴜɪᴅᴇ", "callback_data": "full_guide"},
         ],
         [
-            make_button(Btn("👋 ᴡᴇʟᴄᴏᴍᴇ", callback_data="menu_guide", style="primary")),
-            make_button(Btn("🏃 ɢᴏᴏᴅʙʏᴇ", callback_data="menu_guide", style="primary")),
+            {"text": "🗂️ ᴍʏ ᴘᴏsᴛs", "callback_data": "my_posts"},
+            {"text": "📊 sᴛᴀᴛs", "callback_data": "show_stats"},
         ],
         [
-            make_button(Btn("📣 ʙʀᴏᴀᴅᴄᴀsᴛ", callback_data="start_broadcast", style="danger")),
-            make_button(Btn("⚙️ sᴇᴛᴛɪɴɢs", callback_data="menu_cmds", style="primary")),
+            {"text": "📣 ʙʀᴏᴀᴅᴄᴀsᴛ", "callback_data": "start_broadcast"},
+            {"text": "📢 ᴜᴘᴅᴀᴛᴇ", "url": UPDATES_URL},
         ],
         [
-            make_button(Btn("📢 ᴜᴘᴅᴀᴛᴇ", url=UPDATES_URL, style="primary")),
-            make_button(Btn("💬 sᴜᴘᴘᴏʀᴛ", url=SUPPORT_URL, style="primary")),
+            {"text": "💬 sᴜᴘᴘᴏʀᴛ", "url": SUPPORT_URL},
+            {"text": "👑 ᴏᴡɴᴇʀ", "url": OWNER_URL},
         ],
-        [make_button(Btn("👑 ᴏᴡɴᴇʀ", url=OWNER_URL, style="danger"))],
     ]
     if admin_channels:
-        ch_line = ", ".join(f"{v} ({k})" for k, v in list(admin_channels.items())[:3])
-        rows.insert(1, [make_button(Btn(f"✅ ᴀᴅᴍɪɴ: {ch_line[:36]}", callback_data="create_post", style="success"))])
-    return InlineKeyboardMarkup(rows)
-
-
-def fsub_keyboard() -> InlineKeyboardMarkup:
-    rows = [
-        [make_button(Btn(f"🔔 ᴊᴏɪɴ {ch['title']}", url=ch["url"], style="primary"))]
-        for ch in FSUB_CHANNELS
-    ]
-    rows.append([make_button(Btn("✅ ᴛʀʏ ᴀɢᴀɪɴ", callback_data="check_fsub", style="success"))])
-    return InlineKeyboardMarkup(rows)
-
-
-def yes_no_keyboard(prefix: str) -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup([
-        [
-            make_button(Btn("✅ ʏᴇs", callback_data=f"{prefix}:yes", style="success")),
-            make_button(Btn("❌ ɴᴏ", callback_data=f"{prefix}:no", style="danger")),
-        ]
-    ])
-
-
-def post_action_keyboard() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup([
-        [
-            make_button(Btn("💾 sᴀᴠᴇ ᴘᴏsᴛ", callback_data="save_post", style="primary")),
-            make_button(Btn("🚀 sᴇɴᴅ ᴘᴏsᴛ", callback_data="send_post", style="success")),
-        ],
-        [make_button(Btn("✏️ ᴇᴅɪᴛ ᴅʀᴀꜰᴛ", callback_data="edit_draft", style="danger"))],
-    ])
-
-
-def saved_posts_keyboard(posts: List[dict]) -> InlineKeyboardMarkup:
-    rows = []
-    for i, p in enumerate(posts[:10]):
-        title = (p.get("caption") or "Media Post")[:28]
-        rows.append([make_button(Btn(f"📄 {title}", callback_data=f"load_post:{i}", style="primary"))])
-    rows.append([make_button(Btn("🏠 ᴍᴇɴᴜ", callback_data="back_menu", style="danger"))])
-    return InlineKeyboardMarkup(rows)
+        names = ", ".join(list(admin_channels.values())[:3])
+        defs.insert(1, [{"text": f"✅ ᴀᴅᴍɪɴ: {names[:36]}", "callback_data": "create_post"}])
+    return build_dynamic_keyboard(defs)
