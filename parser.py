@@ -1,8 +1,11 @@
 from dataclasses import dataclass
+import random
 import re
 from typing import List, Optional
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
 from config import STYLE_MAP, VALID_BUTTON_STYLES
+
+AUTO_STYLES = list(VALID_BUTTON_STYLES)
 
 
 @dataclass
@@ -14,6 +17,31 @@ class Btn:
     style: Optional[str] = None
 
 
+def random_style() -> str:
+    return random.choice(AUTO_STYLES)
+
+
+def extract_emojis(raw_text: str) -> List[str]:
+    """
+    Line ya multi-line text se kitne bhi emojis nikaalta hai:
+    Example:
+      😍 💗
+      🌚 😡
+    """
+    if not raw_text:
+        return []
+    tokens = re.findall(
+        r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]+",
+        raw_text,
+    )
+    cleaned: List[str] = []
+    for tok in tokens:
+        t = tok.strip()
+        if t and t not in cleaned:
+            cleaned.append(t)
+    return cleaned
+
+
 def make_button(btn: Btn) -> InlineKeyboardButton:
     kwargs = {}
     if btn.url:
@@ -21,7 +49,7 @@ def make_button(btn: Btn) -> InlineKeyboardButton:
     elif btn.callback_data:
         kwargs["callback_data"] = btn.callback_data
 
-    raw_style = (btn.style or "").strip().lower()
+    raw_style = (btn.style or random_style()).strip().lower()
     mapped_style = STYLE_MAP.get(raw_style, raw_style)
     if mapped_style in VALID_BUTTON_STYLES:
         kwargs["api_kwargs"] = {"style": mapped_style}
@@ -35,10 +63,11 @@ def make_button(btn: Btn) -> InlineKeyboardButton:
 
 def parse_buttons(raw_text: str) -> List[List[dict]]:
     """
-    Supports:
-    - Label - https://t.me/link [red|blue|green]
+    Unlimited rows & unlimited buttons per row:
+    - Label - https://t.me/link
     - Label - popup: Alert text
-    - Multiple in one row using && or |
+    - Emoji-only button: 😍 💗  (ya 😍 - https://t.me/link)
+    - Multiple in same line using && or |
     """
     rows: List[List[dict]] = []
     for idx, line in enumerate(raw_text.strip().splitlines()):
@@ -46,37 +75,48 @@ def parse_buttons(raw_text: str) -> List[List[dict]]:
         if not line:
             continue
         parts = re.split(r"\s*(?:&&|\|)\s*", line)
-        row_items = []
+        row_items: List[dict] = []
         for p_idx, part in enumerate(parts):
-            m = re.search(
-                r"\[(red|blue|green|pink|danger|primary|success)\]\s*$",
-                part,
-                re.I,
-            )
-            style = STYLE_MAP[m.group(1).lower()] if m else None
+            part = part.strip()
+            if not part:
+                continue
+
             clean = re.sub(
-                r"\[(red|blue|green|pink|danger|primary|success)\]\s*$",
+                r"(?:\s*-\s*|\s*\[)(?:red|blue|green|pink|danger|primary|success)\]?\s*$",
                 "",
                 part,
                 flags=re.I,
             ).strip()
-            if " - " not in clean:
-                continue
-            label, target = [x.strip() for x in clean.split(" - ", 1)]
-            if target.lower().startswith("popup:"):
-                popup = target.split(":", 1)[1].strip()
+
+            style = random_style()
+
+            if " - " in clean:
+                label, target = [x.strip() for x in clean.split(" - ", 1)]
+                if target.lower().startswith("popup:"):
+                    popup = target.split(":", 1)[1].strip()
+                    row_items.append({
+                        "text": label,
+                        "popup": popup,
+                        "cb": f"pop:{idx}:{p_idx}",
+                        "style": style,
+                    })
+                else:
+                    row_items.append({
+                        "text": label,
+                        "url": target,
+                        "style": style,
+                    })
+            else:
+                # Emoji-only / standalone button (kitne bhi emojis ek button me)
+                emojis = extract_emojis(clean)
+                label = " ".join(emojis) if emojis else clean
                 row_items.append({
                     "text": label,
-                    "popup": popup,
+                    "popup": f"Reaction: {label}",
                     "cb": f"pop:{idx}:{p_idx}",
                     "style": style,
                 })
-            else:
-                row_items.append({
-                    "text": label,
-                    "url": target,
-                    "style": style,
-                })
+
         if row_items:
             rows.append(row_items)
     return rows
@@ -96,7 +136,7 @@ def rows_to_markup(rows: List[List[dict]]) -> Optional[InlineKeyboardMarkup]:
                         url=item.get("url"),
                         callback_data=item.get("cb"),
                         popup_text=item.get("popup"),
-                        style=item.get("style"),
+                        style=item.get("style") or random_style(),
                     )
                 )
             )
