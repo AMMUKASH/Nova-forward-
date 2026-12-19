@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 import re
 from typing import List, Optional
-from telegram import InlineKeyboardButton
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup
 from config import STYLE_MAP, VALID_BUTTON_STYLES
 
 
@@ -10,7 +10,8 @@ class Btn:
     text: str
     url: Optional[str] = None
     callback_data: Optional[str] = None
-    style: Optional[str] = None  # danger (Red) | primary (Blue) | success (Green)
+    popup_text: Optional[str] = None
+    style: Optional[str] = None
 
 
 def make_button(btn: Btn) -> InlineKeyboardButton:
@@ -32,15 +33,21 @@ def make_button(btn: Btn) -> InlineKeyboardButton:
         return InlineKeyboardButton(btn.text, **kwargs)
 
 
-def parse_buttons(raw_text: str) -> List[List[Btn]]:
-    rows: List[List[Btn]] = []
-    for line in raw_text.strip().splitlines():
+def parse_buttons(raw_text: str) -> List[List[dict]]:
+    """
+    Supports:
+    - Label - https://t.me/link [red|blue|green]
+    - Label - popup: Alert text
+    - Multiple in one row using && or |
+    """
+    rows: List[List[dict]] = []
+    for idx, line in enumerate(raw_text.strip().splitlines()):
         line = line.strip()
         if not line:
             continue
         parts = re.split(r"\s*(?:&&|\|)\s*", line)
-        row: List[Btn] = []
-        for part in parts:
+        row_items = []
+        for p_idx, part in enumerate(parts):
             m = re.search(
                 r"\[(red|blue|green|pink|danger|primary|success)\]\s*$",
                 part,
@@ -55,8 +62,43 @@ def parse_buttons(raw_text: str) -> List[List[Btn]]:
             ).strip()
             if " - " not in clean:
                 continue
-            label, url = [x.strip() for x in clean.split(" - ", 1)]
-            row.append(Btn(text=label, url=url, style=style))
-        if row:
-            rows.append(row)
+            label, target = [x.strip() for x in clean.split(" - ", 1)]
+            if target.lower().startswith("popup:"):
+                popup = target.split(":", 1)[1].strip()
+                row_items.append({
+                    "text": label,
+                    "popup": popup,
+                    "cb": f"pop:{idx}:{p_idx}",
+                    "style": style,
+                })
+            else:
+                row_items.append({
+                    "text": label,
+                    "url": target,
+                    "style": style,
+                })
+        if row_items:
+            rows.append(row_items)
     return rows
+
+
+def rows_to_markup(rows: List[List[dict]]) -> Optional[InlineKeyboardMarkup]:
+    if not rows:
+        return None
+    kb = []
+    for row in rows:
+        kb_row = []
+        for item in row:
+            kb_row.append(
+                make_button(
+                    Btn(
+                        text=item["text"],
+                        url=item.get("url"),
+                        callback_data=item.get("cb"),
+                        popup_text=item.get("popup"),
+                        style=item.get("style"),
+                    )
+                )
+            )
+        kb.append(kb_row)
+    return InlineKeyboardMarkup(kb)
