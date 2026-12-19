@@ -22,6 +22,8 @@ FSUB_CHANNELS: List[Dict[str, str]] = [
     {"username": "NovaBot_Update", "title": "ɴᴏᴠᴀ ᴜᴘᴅᴀᴛᴇ", "url": "https://t.me/NovaBot_Update"},
 ]
 
+DEFAULT_REACTIONS: List[str] = ["👍", "❤️", "🔥", "🎉", "🤩", "👏"]
+
 PORT: int = int(os.getenv("PORT", "10000"))
 HOST: str = "0.0.0.0"
 
@@ -32,15 +34,8 @@ STYLE_MAP: Dict[str, str] = {
     "primary": "primary",
     "green": "success",
     "success": "success",
-    "pink": "primary",  # Telegram API me "pink" invalid style hai, isliye safe fallback
+    "pink": "primary",
 }
 
 VALID_BUTTON_STYLES = {"danger", "primary", "success"}
-
-DEFAULT_OPTS: Dict[str, bool] = {
-    "notifications": True,
-    "link_preview": False,
-    "protected": False,
-}
-
 STATE_FILE: str = os.getenv("STATE_FILE", "bot_state.json")
