@@ -1,5 +1,5 @@
 from typing import Dict, List, Optional
-from telegram import InlineKeyboardMarkup, KeyboardButton, ReplyKeyboardMarkup
+from telegram import InlineKeyboardMarkup
 from config import BOT_USERNAME, OWNER_URL, SUPPORT_URL, UPDATES_URL
 from parser import Btn, make_button, random_style
 
@@ -31,20 +31,6 @@ def build_dynamic_keyboard(
     if include_back:
         rows.append([make_button(b) for b in back_row(include_back)])
     return InlineKeyboardMarkup(rows)
-
-
-def reply_quick_keyboard(extra_rows: Optional[List[List[str]]] = None) -> ReplyKeyboardMarkup:
-    base = [
-        ["📝 ᴘᴏsᴛ ᴄʀᴇᴀᴛᴇ", "✏️ ᴇᴅɪᴛ ᴀʟʟ ᴘᴏsᴛ"],
-        ["🎭 ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ", "📘 ꜰᴜʟʟ ɢᴜɪᴅᴇ"],
-        ["📊 sᴛᴀᴛs", "📣 ʙʀᴏᴀᴅᴄᴀsᴛ"],
-    ]
-    if extra_rows:
-        base.extend(extra_rows)
-    return ReplyKeyboardMarkup(
-        [[KeyboardButton(t) for t in r] for r in base],
-        resize_keyboard=True,
-    )
 
 
 def channel_help_menu(admin_channels: Dict[str, str]) -> InlineKeyboardMarkup:
@@ -79,6 +65,42 @@ def channel_help_menu(admin_channels: Dict[str, str]) -> InlineKeyboardMarkup:
             [{"text": f"✅ ᴀᴅᴍɪɴ: {names[:36]}", "callback_data": "create_post"}],
         )
     return build_dynamic_keyboard(defs)
+
+
+def send_target_keyboard(admin_channels: Dict[str, str]) -> InlineKeyboardMarkup:
+    defs = [
+        [{"text": f"▪ {title}", "callback_data": f"ask_send:{cid}"}]
+        for cid, title in admin_channels.items()
+    ]
+    defs.append([
+        {"text": "🏠 ᴍᴇɴᴜ", "callback_data": "back_menu"},
+        {"text": "⬅️ ʙᴀᴄᴋ", "callback_data": "back_post_actions"},
+    ])
+    return build_dynamic_keyboard(defs)
+
+
+def confirm_channel_keyboard(cid: str) -> InlineKeyboardMarkup:
+    defs = [
+        [{"text": "📩 ᴄᴏɴꜰɪʀᴍ sᴇɴᴅɪɴɢ", "callback_data": f"confirm_send:{cid}"}],
+        [{"text": "👍👎 ᴀᴅᴅ ʀᴇᴀᴄᴛɪᴏɴs", "callback_data": f"open_react_builder:{cid}"}],
+        [
+            {"text": "📤 ꜰᴏʀᴡᴀʀᴅ ᴛᴏ ᴄʜᴀɴɴᴇʟs", "callback_data": "pick_send_target"},
+            {"text": "❌ ɴᴏ", "callback_data": "pick_send_target"},
+        ],
+        [
+            {"text": "🏠 ᴍᴇɴᴜ", "callback_data": "back_menu"},
+            {"text": "⬅️ ʙᴀᴄᴋ", "callback_data": "pick_send_target"},
+        ],
+    ]
+    return build_dynamic_keyboard(defs)
+
+
+def reaction_builder_keyboard(cid: str, reactions: List[str]) -> InlineKeyboardMarkup:
+    defs = []
+    if reactions:
+        defs.append([{"text": " ".join(reactions[:6]), "callback_data": f"apply_saved_react:{cid}"}])
+    defs.append([{"text": "✅ ᴅᴏɴᴇ & ᴄᴏɴꜰɪʀᴍ", "callback_data": f"ask_send:{cid}"}])
+    return build_dynamic_keyboard(defs, include_back=f"ask_send:{cid}")
 
 
 def fsub_keyboard(missing_channels: List[Dict[str, str]]) -> InlineKeyboardMarkup:
@@ -136,16 +158,6 @@ def post_action_keyboard() -> InlineKeyboardMarkup:
         ],
     ]
     return build_dynamic_keyboard(defs)
-
-
-def send_target_keyboard(admin_channels: Dict[str, str]) -> InlineKeyboardMarkup:
-    defs = [
-        [{"text": f"📤 {title}", "callback_data": f"send_to:{cid}"}]
-        for cid, title in admin_channels.items()
-    ]
-    if len(admin_channels) > 1:
-        defs.append([{"text": "🚀 sᴇɴᴅ ᴀʟʟ ᴀᴅᴍɪɴ ᴄʜᴀɴɴᴇʟs", "callback_data": "send_to:ALL"}])
-    return build_dynamic_keyboard(defs, include_back="back_post_actions")
 
 
 def edit_type_keyboard() -> InlineKeyboardMarkup:
