@@ -1,4 +1,4 @@
-from typing import Dict, List
+from typing import Dict, List, Optional
 from telegram import InlineKeyboardMarkup, KeyboardButton, ReplyKeyboardMarkup
 from config import BOT_USERNAME, FSUB_CHANNELS, OWNER_URL, SUPPORT_URL, UPDATES_URL
 from parser import Btn, make_button, random_style
@@ -12,10 +12,6 @@ def build_dynamic_keyboard(
     button_defs: List[List[dict]],
     include_back: Optional[str] = None,
 ) -> InlineKeyboardMarkup:
-    """
-    Kisi bhi menu ya keyboard me unlimited rows & unlimited buttons add karne ke liye.
-    Item format: {"text": "...", "url": "..." | "callback_data": "...", "style": "danger|primary|success"}
-    """
     rows = []
     for row in button_defs:
         kb_row = []
@@ -37,10 +33,7 @@ def build_dynamic_keyboard(
     return InlineKeyboardMarkup(rows)
 
 
-def reply_quick_keyboard(extra_rows: List[List[str]] | None = None) -> ReplyKeyboardMarkup:
-    """
-    Reply keyboard me bhi kitne bhi buttons add karne ke liye.
-    """
+def reply_quick_keyboard(extra_rows: Optional[List[List[str]]] = None) -> ReplyKeyboardMarkup:
     base = [
         ["📝 ᴘᴏsᴛ ᴄʀᴇᴀᴛᴇ", "✏️ ᴇᴅɪᴛ ᴀʟʟ ᴘᴏsᴛ"],
         ["🎭 ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ", "📘 ꜰᴜʟʟ ɢᴜɪᴅᴇ"],
@@ -81,5 +74,77 @@ def channel_help_menu(admin_channels: Dict[str, str]) -> InlineKeyboardMarkup:
     ]
     if admin_channels:
         names = ", ".join(list(admin_channels.values())[:3])
-        defs.insert(1, [{"text": f"✅ ᴀᴅᴍɪɴ: {names[:36]}", "callback_data": "create_post"}])
+        defs.insert(
+            1,
+            [{"text": f"✅ ᴀᴅᴍɪɴ: {names[:36]}", "callback_data": "create_post"}],
+        )
     return build_dynamic_keyboard(defs)
+
+
+def send_target_keyboard(admin_channels: Dict[str, str]) -> InlineKeyboardMarkup:
+    defs = [
+        [{"text": f"📤 {title}", "callback_data": f"send_to:{cid}"}]
+        for cid, title in admin_channels.items()
+    ]
+    if len(admin_channels) > 1:
+        defs.append([{"text": "🚀 sᴇɴᴅ ᴀʟʟ ᴀᴅᴍɪɴ ᴄʜᴀɴɴᴇʟs", "callback_data": "send_to:ALL"}])
+    return build_dynamic_keyboard(defs, include_back="back_post_actions")
+
+
+def edit_type_keyboard() -> InlineKeyboardMarkup:
+    defs = [
+        [{"text": "🔘 ʙᴜᴛᴛᴏɴs ᴄʜᴀɴɢᴇ", "callback_data": "edit_mode:buttons"}],
+        [{"text": "🖼️ ɪᴍɢ + ᴄᴀᴘᴛɪᴏɴ", "callback_data": "edit_mode:media"}],
+        [{"text": "📝 ᴄᴀᴘᴛɪᴏɴ ᴏɴʟʏ", "callback_data": "edit_mode:caption"}],
+    ]
+    return build_dynamic_keyboard(defs, include_back="back_menu")
+
+
+def fsub_keyboard() -> InlineKeyboardMarkup:
+    defs = [
+        [{"text": f"🔔 ᴊᴏɪɴ {ch['title']}", "url": ch["url"]}]
+        for ch in FSUB_CHANNELS
+    ]
+    defs.append([{"text": "✅ ᴛʀʏ ᴀɢᴀɪɴ", "callback_data": "check_fsub"}])
+    return build_dynamic_keyboard(defs)
+
+
+def yes_no_keyboard(prefix: str, back_target: str = "back_menu") -> InlineKeyboardMarkup:
+    defs = [
+        [
+            {"text": "✅ ʏᴇs", "callback_data": f"{prefix}:yes"},
+            {"text": "❌ ɴᴏ", "callback_data": f"{prefix}:no"},
+        ]
+    ]
+    return build_dynamic_keyboard(defs, include_back=back_target)
+
+
+def post_action_keyboard() -> InlineKeyboardMarkup:
+    defs = [
+        [
+            {"text": "💾 sᴀᴠᴇ ᴘᴏsᴛ", "callback_data": "save_post"},
+            {"text": "🚀 sᴇɴᴅ ᴘᴏsᴛ", "callback_data": "pick_send_target"},
+        ],
+        [
+            {"text": "✏️ ᴇᴅɪᴛ ᴅʀᴀꜰᴛ", "callback_data": "edit_draft"},
+            {"text": "⬅️ ʙᴀᴄᴋ", "callback_data": "back_pin"},
+        ],
+    ]
+    return build_dynamic_keyboard(defs)
+
+
+def saved_posts_keyboard(posts: List[dict]) -> InlineKeyboardMarkup:
+    defs = [
+        [{"text": f"📄 {(p.get('caption') or 'Media Post')[:28]}", "callback_data": f"load_post:{i}"}]
+        for i, p in enumerate(posts[:10])
+    ]
+    return build_dynamic_keyboard(defs, include_back="back_menu")
+
+
+def stats_keyboard() -> InlineKeyboardMarkup:
+    defs = [[{"text": "🔄 ʀᴇꜰʀᴇsʜ", "callback_data": "show_stats"}]]
+    return build_dynamic_keyboard(defs, include_back="back_menu")
+
+
+def input_back_keyboard(back_target: str = "back_menu") -> InlineKeyboardMarkup:
+    return build_dynamic_keyboard([], include_back=back_target)
