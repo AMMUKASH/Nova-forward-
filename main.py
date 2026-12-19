@@ -18,6 +18,7 @@ from handlers import (
     start_cmd,
     stat_cmd,
     sync_admin_channels_on_startup,
+    syncch_cmd,
 )
 from server import start_health_server
 
@@ -29,6 +30,7 @@ async def run_bot() -> None:
     app.add_handler(CommandHandler("start", start_cmd))
     app.add_handler(CommandHandler("stat", stat_cmd))
     app.add_handler(CommandHandler("stats", stat_cmd))
+    app.add_handler(CommandHandler("syncch", syncch_cmd))
     app.add_handler(CommandHandler("guide", guide_cmd))
     app.add_handler(CommandHandler("setreact", setreact_cmd))
     app.add_handler(CallbackQueryHandler(on_callback))
