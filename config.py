@@ -32,8 +32,10 @@ STYLE_MAP: Dict[str, str] = {
     "primary": "primary",
     "green": "success",
     "success": "success",
-    "pink": "pink",
+    "pink": "primary",  # Telegram API me "pink" invalid style hai, isliye safe fallback
 }
+
+VALID_BUTTON_STYLES = {"danger", "primary", "success"}
 
 DEFAULT_OPTS: Dict[str, bool] = {
     "notifications": True,
