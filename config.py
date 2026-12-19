@@ -22,11 +22,10 @@ FSUB_CHANNELS: List[Dict[str, str]] = [
     {"username": "NovaBot_Update", "title": "ɴᴏᴠᴀ ᴜᴘᴅᴀᴛᴇ", "url": "https://t.me/NovaBot_Update"},
 ]
 
-SEED_ADMIN_CHANNELS: Dict[str, str] = {
-    "-1003947649552": "Log",
-}
+# Sirf channels ke liye; log group yahan nahi aayega
+SEED_ADMIN_CHANNELS: Dict[str, str] = {}
 
-DEFAULT_REACTIONS: List[str] = ["😍", "💗", "🌚", "😡", "🔥", "👍"]
+DEFAULT_REACTIONS: List[str] = ["👍", "👎", "💗", "🥵", "😅"]
 
 PORT: int = int(os.getenv("PORT", "10000"))
 HOST: str = "0.0.0.0"
