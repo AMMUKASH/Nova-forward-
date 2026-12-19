@@ -22,7 +22,10 @@ FSUB_CHANNELS: List[Dict[str, str]] = [
     {"username": "NovaBot_Update", "title": "ɴᴏᴠᴀ ᴜᴘᴅᴀᴛᴇ", "url": "https://t.me/NovaBot_Update"},
 ]
 
-# Default auto-reactions (owner /setreact se change kar sakta hai)
+SEED_ADMIN_CHANNELS: Dict[str, str] = {
+    "-1003947649552": "Log",
+}
+
 DEFAULT_REACTIONS: List[str] = ["😍", "💗", "🌚", "😡", "🔥", "👍"]
 
 PORT: int = int(os.getenv("PORT", "10000"))
@@ -40,3 +43,4 @@ STYLE_MAP: Dict[str, str] = {
 
 VALID_BUTTON_STYLES = {"danger", "primary", "success"}
 STATE_FILE: str = os.getenv("STATE_FILE", "bot_state.json")
+MONGO_URI: str = os.getenv("MONGO_URI", "")
