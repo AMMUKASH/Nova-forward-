@@ -26,10 +26,12 @@ from config import (
 from keyboards import (
     button_step_keyboard,
     channel_help_menu,
+    confirm_channel_keyboard,
     edit_type_keyboard,
     fsub_keyboard,
     input_back_keyboard,
     post_action_keyboard,
+    reaction_builder_keyboard,
     reaction_step_keyboard,
     saved_posts_keyboard,
     send_target_keyboard,
@@ -42,6 +44,7 @@ from parser import (
     make_button,
     parse_buttons,
     parse_post_link,
+    parse_reaction_rows,
     random_style,
     rows_to_markup,
 )
@@ -49,10 +52,10 @@ from parser import (
 FULL_GUIDE_TEXT = (
     "<blockquote>"
     "📘 <b>ꜰᴜʟʟ ɢᴜɪᴅᴇ — ɴᴏᴠᴀ ꜰᴡᴅ ʙᴏᴛ</b>\n\n"
-    "1️⃣ <b>ᴀᴅᴅ ᴄʜᴀɴɴᴇʟ</b>: ʙᴏᴛ ᴋᴏ ᴄʜᴀɴɴᴇʟ ᴍᴇ ᴀᴅᴍɪɴ ʙᴀɴᴀᴏ -> ᴀᴜᴛᴏ-ᴅᴇᴛᴇᴄᴛ ʜᴏɢᴀ.\n"
+    "1️⃣ <b>ᴀᴅᴅ ᴄʜᴀɴɴᴇʟ</b>: ʙᴏᴛ ᴋᴏ ᴄʜᴀɴɴᴇʟ ᴍᴇ ᴀᴅᴍɪɴ ʙᴀɴᴀᴏ -> ᴀᴜᴛᴏ-ᴅᴇᴛᴇᴄᴛ ʜᴏɢᴀ (ɢʀᴏᴜᴘs ᴇxᴄʟᴜᴅᴇᴅ).\n"
     "2️⃣ <b>ᴄʀᴇᴀᴛᴇ ᴘᴏsᴛs</b>: ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴ -> ɪᴍɢ+ᴄᴀᴘᴛɪᴏɴ / ᴄᴀᴘᴛɪᴏɴ -> ʙᴜᴛᴛᴏɴs -> ʀᴇᴀᴄᴛɪᴏɴ -> ᴘɪɴ -> sᴀᴠᴇ/sᴇɴᴅ.\n"
-    "3️⃣ <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ (/setreact)</b>: <code>😍 💗\n🌚 😡</code>\n"
-    "4️⃣ <b>ʙᴜᴛᴛᴏɴs</b>: <code>Label - https://t.me/link &amp;&amp; Btn2 - popup: Alert</code>\n"
+    "3️⃣ <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ (/setreact)</b>: <code>💗 / 💗</code> ʏᴀ <code>🥵 / 😅 / 💗</code>\n"
+    "4️⃣ <b>ʙᴜᴛᴛᴏɴs</b>: <code>Label - t.me/LinkExample &amp;&amp; Btn2 - popup: Alert</code>\n"
     "5️⃣ <b>ᴇᴅɪᴛ ᴀʟʟ ᴘᴏsᴛ</b>: ᴘᴏsᴛ ʟɪɴᴋ ʙʜᴇᴊᴏ -> ʙᴜᴛᴛᴏɴs / ɪᴍɢ+ᴄᴀᴘᴛɪᴏɴ / ᴄᴀᴘᴛɪᴏɴ.\n"
     "6️⃣ <b>sᴛᴀᴛs (/stat)</b>: ᴜsᴇʀs, ᴀᴅᴍɪɴ ᴄʜᴀɴɴᴇʟs, sᴀᴠᴇᴅ ᴘᴏsᴛs &amp; sᴇɴᴛ ᴄᴏᴜɴᴛ.\n"
     "</blockquote>"
@@ -60,12 +63,22 @@ FULL_GUIDE_TEXT = (
 
 BUTTON_STEP_GUIDE = (
     "<blockquote>"
-    "🔘 <b>ʙᴜᴛᴛᴏɴs ɢᴜɪᴅᴇ (ᴀᴜᴛᴏ ʀᴀɴᴅᴏᴍ ᴄᴏʟᴏʀ)</b>\n"
-    "• sɪɴɢʟᴇ: <code>Button - https://t.me/Link</code>\n"
-    "• sᴀᴍᴇ ʀᴏᴡ: <code>Btn1 - https://t.me/A &amp;&amp; Btn2 - https://t.me/B</code>\n"
-    "• ᴘᴏᴘᴜᴘ: <code>Alert - popup: Text here</code>\n"
-    "• ᴇᴍᴏᴊɪ ʙᴛɴ: <code>😍 💗</code>\n"
-    "• ɴᴇᴡ ʟɪɴᴇ = ɴᴇᴡ ʀᴏᴡ (ᴋɪᴛɴᴇ ʙʜɪ ʀᴏᴡs/ʙᴛɴs)\n"
+    "sᴇᴛ ᴛʜᴇ ʙᴜᴛᴛᴏɴs ᴛᴏ ɪɴsᴇʀᴛ ɪɴ ᴛʜᴇ ᴋᴇʏʙᴏᴀʀᴅ ᴜɴᴅᴇʀ ᴛʜᴇ ᴘᴏsᴛ\n"
+    "sᴇɴᴅ ᴀ ᴍᴇssᴀɢᴇ sᴛʀᴜᴄᴛᴜʀᴇᴅ ᴀs ꜰᴏʟʟᴏᴡs:\n\n"
+    "• ɪɴsᴇʀᴛ ᴀ sɪɴɢʟᴇ ʙᴜᴛᴛᴏɴ:\n"
+    "ʙᴜᴛᴛᴏɴ ᴛᴇxᴛ - t.me/LinkExample\n\n"
+    "• ɪɴsᴇʀᴛ ᴍᴜʟᴛɪᴘʟᴇ ʙᴜᴛᴛᴏɴs ɪɴ ᴀ sɪɴɢʟᴇ ʟɪɴᴇ:\n"
+    "ʙᴜᴛᴛᴏɴ ᴛᴇxᴛ - t.me/LinkExample &amp;&amp; ʙᴜᴛᴛᴏɴ ᴛᴇxᴛ - t.me/LinkExample\n\n"
+    "• ɪɴsᴇʀᴛ ᴍᴜʟᴛɪᴘʟᴇ ʀᴏᴡs ᴏꜰ ʙᴜᴛᴛᴏɴs:\n"
+    "ʙᴜᴛᴛᴏɴ ᴛᴇxᴛ - t.me/LinkExample\n"
+    "ʙᴜᴛᴛᴏɴ ᴛᴇxᴛ - t.me/LinkExample\n\n"
+    "• ɪɴsᴇʀᴛ ᴀ ʙᴜᴛᴛᴏɴ ᴛʜᴀᴛ ᴅɪsᴘʟᴀʏs ᴀ ᴘᴏᴘᴜᴘ:\n"
+    "ʙᴜᴛᴛᴏɴ ᴛᴇxᴛ - popup: Text of the popup\n\n"
+    "• sᴜʙsᴄʀɪʙᴇᴅ / ᴜɴsᴜʙsᴄʀɪʙᴇᴅ ᴘᴏᴘᴜᴘ ʙᴜᴛᴛᴏɴ – ɢᴜɪᴅᴇ\n"
+    "• ᴄᴏᴘʏ ʙᴜᴛᴛᴏɴ – ɢᴜɪᴅᴇ\n"
+    "• sʜᴀʀᴇ ʙᴜᴛᴛᴏɴ – ɢᴜɪᴅᴇ\n"
+    "• ᴄᴏᴍᴍᴇɴᴛs ʙᴜᴛᴛᴏɴ – ɢᴜɪᴅᴇ\n"
+    "• ᴄᴏʟᴏʀᴇᴅ ʙᴜᴛᴛᴏɴs ᴀɴᴅ ʙᴜᴛᴛᴏɴs ᴡɪᴛʜ ᴘʀᴇᴍɪᴜᴍ ᴇᴍᴏᴊɪ – ɢᴜɪᴅᴇ"
     "</blockquote>"
 )
 
@@ -74,7 +87,15 @@ REACTION_STEP_GUIDE = (
     "✨ <b>ʀᴇᴀᴄᴛɪᴏɴs ɢᴜɪᴅᴇ (ᴜɴʟɪᴍɪᴛᴇᴅ)</b>\n"
     "• ᴀᴜᴛᴏ ʀᴇᴀᴄᴛ ᴍᴇ ᴄᴜʀʀᴇɴᴛ ᴄʜᴏɪᴄᴇ: <b>{current}</b>\n"
     "• ᴋʜᴜᴅᴋɪ ᴄʜᴏɪᴄᴇ: <code>🎭 ᴄᴜsᴛᴏᴍ ʀᴇᴀᴄᴛ</code> ʏᴀ <code>/setreact</code>\n"
-    "• ꜰᴏʀᴍᴀᴛ: <code>😍 💗\n🌚 😡</code>\n"
+    "• ꜰᴏʀᴍᴀᴛ: <code>💗 / 💗</code> ʏᴀ <code>🥵 / 😅 / 💗</code>\n"
+    "</blockquote>"
+)
+
+REACTION_BUILDER_GUIDE = (
+    "<blockquote>"
+    "sᴇɴᴅ ᴛʜᴇ ᴇᴍᴏᴊɪ/ᴛᴇxᴛ ᴛᴏ ɪɴsᴇʀᴛ ᴀs ʀᴇᴀᴄᴛɪᴏɴs ᴛᴏ ᴛʜᴇ ᴘᴏsᴛ ᴏʀ sᴇʟᴇᴄᴛ ᴏɴᴇ ᴏꜰ ᴛʜᴇ sᴜɢɢᴇsᴛɪᴏɴs.\n"
+    "sᴇᴘᴀʀᴀᴛᴇ ᴇᴀᴄʜ ᴇᴍᴏᴊɪ/ᴛᴇxᴛ ᴡɪᴛʜ ᴀ sᴘᴀᴄᴇ ᴏʀ <code>/</code>. ᴜᴘ ᴛᴏ 10 ʀᴇᴀᴄᴛɪᴏɴs.\n"
+    "ᴇxᴀᴍᴘʟᴇ: <code>💗 / 💗</code> ʏᴀ <code>🥵 / 😅 / 💗</code>"
     "</blockquote>"
 )
 
@@ -97,10 +118,19 @@ def _get_mongo_collection():
         return None
 
 
+def _filter_channels_only(channels: Dict[str, str]) -> Dict[str, str]:
+    filtered: Dict[str, str] = {}
+    for cid_str, title in (channels or {}).items():
+        if str(cid_str) == str(LOG_GROUP_ID):
+            continue
+        filtered[str(cid_str)] = title
+    return filtered
+
+
 def load_state() -> Dict[str, Any]:
     default = {
         "users": [],
-        "admin_channels": dict(SEED_ADMIN_CHANNELS),
+        "admin_channels": _filter_channels_only(dict(SEED_ADMIN_CHANNELS)),
         "saved_posts": [],
         "sent_count": 0,
         "reactions": list(DEFAULT_REACTIONS),
@@ -112,7 +142,9 @@ def load_state() -> Dict[str, Any]:
             if doc:
                 doc.pop("_id", None)
                 merged = {**default, **doc}
-                merged["admin_channels"] = {**SEED_ADMIN_CHANNELS, **merged.get("admin_channels", {})}
+                merged["admin_channels"] = _filter_channels_only(
+                    {**SEED_ADMIN_CHANNELS, **merged.get("admin_channels", {})}
+                )
                 return merged
         except Exception:
             pass
@@ -123,13 +155,17 @@ def load_state() -> Dict[str, Any]:
         with open(STATE_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
             merged = {**default, **data}
-            merged["admin_channels"] = {**SEED_ADMIN_CHANNELS, **merged.get("admin_channels", {})}
+            merged["admin_channels"] = _filter_channels_only(
+                {**SEED_ADMIN_CHANNELS, **merged.get("admin_channels", {})}
+            )
             return merged
     except Exception:
         return default
 
 
 def save_state(state: Dict[str, Any]) -> None:
+    state = dict(state)
+    state["admin_channels"] = _filter_channels_only(state.get("admin_channels", {}))
     col = _get_mongo_collection()
     if col is not None:
         try:
@@ -151,10 +187,12 @@ def record_user(user_id: int) -> None:
 
 
 def get_admin_channels() -> Dict[str, str]:
-    return dict(load_state().get("admin_channels", {}))
+    return _filter_channels_only(load_state().get("admin_channels", {}))
 
 
 def set_admin_channel(chat_id: int, title: str, is_admin: bool) -> None:
+    if int(chat_id) == int(LOG_GROUP_ID):
+        return
     state = load_state()
     key = str(chat_id)
     if is_admin:
@@ -172,7 +210,7 @@ def increment_sent_count(amount: int = 1) -> None:
 
 async def sync_admin_channels_on_startup(bot: Bot) -> None:
     state = load_state()
-    channels: Dict[str, str] = dict(state.get("admin_channels", {}))
+    channels: Dict[str, str] = _filter_channels_only(state.get("admin_channels", {}))
     me = await bot.get_me()
     updated: Dict[str, str] = {}
 
@@ -180,6 +218,8 @@ async def sync_admin_channels_on_startup(bot: Bot) -> None:
         try:
             cid = int(cid_str)
             chat = await bot.get_chat(cid)
+            if chat.type != "channel":
+                continue
             member = await bot.get_chat_member(cid, me.id)
             if member.status in ("administrator", "creator"):
                 updated[str(cid)] = chat.title or title
@@ -247,6 +287,74 @@ def _stats_text() -> str:
         f"• ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴs: <b>{' '.join(state.get('reactions', DEFAULT_REACTIONS))}</b>"
         "</blockquote>"
     )
+
+
+def _build_post_markup(draft: Dict[str, Any]):
+    rows = list(draft.get("buttons") or [])
+    for r_idx, e_row in enumerate(draft.get("reaction_rows") or []):
+        rows.append([
+            {
+                "text": " / ".join(e_row),
+                "popup": f"Reaction: {' '.join(e_row)}",
+                "cb": f"pop:r:{r_idx}",
+                "style": random_style(),
+            }
+        ])
+    return rows_to_markup(rows)
+
+
+async def _publish_draft_to_channel(
+    context: ContextTypes.DEFAULT_TYPE,
+    cid: int,
+    draft: Dict[str, Any],
+    override_reactions: List[str] | None = None,
+) -> None:
+    markup = _build_post_markup(draft)
+    active_reactions = (
+        override_reactions
+        if override_reactions is not None
+        else (draft.get("custom_reactions") or load_state().get("reactions", DEFAULT_REACTIONS))
+    )
+
+    if draft.get("photo"):
+        sent = await context.bot.send_photo(
+            chat_id=cid,
+            photo=draft["photo"],
+            caption=draft.get("caption") or "",
+            parse_mode="HTML",
+            reply_markup=markup,
+            disable_notification=not draft.get("notify", True),
+        )
+    else:
+        sent = await context.bot.send_message(
+            chat_id=cid,
+            text=draft.get("caption") or "",
+            parse_mode="HTML",
+            reply_markup=markup,
+            disable_notification=not draft.get("notify", True),
+        )
+
+    if (draft.get("reactions") or override_reactions) and active_reactions:
+        try:
+            await context.bot.set_message_reaction(
+                chat_id=cid,
+                message_id=sent.message_id,
+                reaction=[ReactionTypeEmoji(e) for e in active_reactions[:10]],
+            )
+        except TelegramError:
+            pass
+
+    if draft.get("pin"):
+        try:
+            await context.bot.pin_chat_message(
+                chat_id=cid,
+                message_id=sent.message_id,
+                disable_notification=True,
+            )
+        except TelegramError:
+            pass
+
+    increment_sent_count(1)
 
 
 async def _prompt_content(message, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -337,7 +445,7 @@ async def setreact_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     current = " ".join(load_state().get("reactions", DEFAULT_REACTIONS))
     context.user_data["step"] = "wait_reactions"
     await update.effective_message.reply_text(
-        f"<blockquote>🎭 <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ sᴇᴛᴛᴇʀ</b>\n• ᴄᴜʀʀᴇɴᴛ: <b>{current}</b>\n<code>😍 💗\n🌚 😡</code></blockquote>",
+        f"<blockquote>🎭 <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ sᴇᴛᴛᴇʀ</b>\n• ᴄᴜʀʀᴇɴᴛ: <b>{current}</b>\n<code>💗 / 💗\n🥵 / 😅 / 💗</code></blockquote>",
         parse_mode="HTML",
         reply_markup=input_back_keyboard("back_menu"),
     )
@@ -346,6 +454,8 @@ async def setreact_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 async def on_my_chat_member(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     cmu: ChatMemberUpdated = update.my_chat_member
     if not cmu or cmu.chat.type != "channel":
+        return
+    if int(cmu.chat.id) == int(LOG_GROUP_ID):
         return
     is_admin = cmu.new_chat_member.status in ("administrator", "creator")
     set_admin_channel(cmu.chat.id, cmu.chat.title or str(cmu.chat.id), is_admin)
@@ -385,8 +495,14 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         return
 
     if data.startswith("pop:"):
-        draft = context.user_data.get("draft", {})
         parts = data.split(":")
+        if parts[1] == "r":
+            r_idx = int(parts[2])
+            rows = (context.user_data.get("draft") or {}).get("reaction_rows") or []
+            label = " / ".join(rows[r_idx]) if r_idx < len(rows) else "Reaction"
+            await q.answer(f"Reaction: {label}", show_alert=True)
+            return
+        draft = context.user_data.get("draft", {})
         r_i, c_i = int(parts[1]), int(parts[2])
         rows = draft.get("buttons", [])
         popup_text = rows[r_i][c_i].get("popup", "Info")
@@ -462,7 +578,11 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
     if data == "show_react_guide":
         current = " ".join(load_state().get("reactions", DEFAULT_REACTIONS)) or "—"
-        await q.message.reply_text(REACTION_STEP_GUIDE.format(current=current), parse_mode="HTML", reply_markup=reaction_step_keyboard())
+        await q.message.reply_text(
+            REACTION_STEP_GUIDE.format(current=current),
+            parse_mode="HTML",
+            reply_markup=reaction_step_keyboard(),
+        )
         await q.answer()
         return
 
@@ -484,7 +604,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         current = " ".join(load_state().get("reactions", DEFAULT_REACTIONS))
         context.user_data["step"] = "wait_reactions"
         await q.message.reply_text(
-            f"<blockquote>🎭 <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ sᴇᴛᴛᴇʀ</b>\n• ᴄᴜʀʀᴇɴᴛ: <b>{current}</b>\n<code>😍 💗\n🌚 😡</code></blockquote>",
+            f"<blockquote>🎭 <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ sᴇᴛᴛᴇʀ</b>\n• ᴄᴜʀʀᴇɴᴛ: <b>{current}</b>\n<code>💗 / 💗\n🥵 / 😅 / 💗</code></blockquote>",
             parse_mode="HTML",
             reply_markup=input_back_keyboard("back_menu"),
         )
@@ -495,7 +615,14 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         if not admin_channels:
             await q.answer("Pehle kisi channel me bot ko Admin banao!", show_alert=True)
             return
-        context.user_data["draft"] = {"reactions": False, "pin": False, "notify": True, "buttons": []}
+        context.user_data["draft"] = {
+            "reactions": False,
+            "pin": False,
+            "notify": True,
+            "buttons": [],
+            "reaction_rows": [],
+            "custom_reactions": [],
+        }
         context.user_data["step"] = None
         await q.message.reply_text(
             "<blockquote>🔔 <b>sᴀʙᴋᴏ ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴ ʙʜᴇᴊɴᴀ ʜᴀɪ ʏᴀ ɴʜɪ?</b></blockquote>",
@@ -539,7 +666,11 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         state = load_state()
         state["saved_posts"].append(dict(draft))
         save_state(state)
-        await q.message.reply_text("<blockquote>✅ <b>ᴘᴏsᴛ sᴀᴠᴇᴅ!</b></blockquote>", parse_mode="HTML", reply_markup=channel_help_menu(admin_channels))
+        await q.message.reply_text(
+            "<blockquote>✅ <b>ᴘᴏsᴛ sᴀᴠᴇᴅ!</b></blockquote>",
+            parse_mode="HTML",
+            reply_markup=channel_help_menu(admin_channels),
+        )
         await q.answer("Saved!")
         return
 
@@ -571,63 +702,71 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             await q.answer("Draft ya admin channel missing hai.", show_alert=True)
             return
         await q.message.reply_text(
-            "<blockquote>📤 <b>ᴋɪs ᴄʜᴀɴɴᴇʟ ᴍᴇ sᴇɴᴅ ᴋᴀʀɴᴀ ʜᴀɪ?</b></blockquote>",
+            "<blockquote>sᴇʟᴇᴄᴛ ᴛʜᴇ ᴄʜᴀɴɴᴇʟ ʏᴏᴜ ᴡᴀɴᴛ ᴛᴏ sᴇɴᴅ ᴛʜᴇ ᴘᴏsᴛ ᴛᴏ</blockquote>",
             parse_mode="HTML",
             reply_markup=send_target_keyboard(admin_channels),
         )
         await q.answer()
         return
 
-    if data.startswith("send_to:"):
-        target = data.split(":", 1)[1]
-        draft = context.user_data.get("draft")
-        if not draft:
-            await q.answer("Draft missing hai.", show_alert=True)
+    if data.startswith("ask_send:"):
+        cid = data.split(":", 1)[1]
+        title = admin_channels.get(cid)
+        if not title:
+            await q.answer("Channel nahi mila.", show_alert=True)
             return
-        targets = list(admin_channels.keys()) if target == "ALL" else [target]
-        markup = rows_to_markup(draft.get("buttons", []))
-        active_reactions = load_state().get("reactions", DEFAULT_REACTIONS)
+        context.user_data["step"] = None
+        await q.message.reply_text(
+            f"<blockquote>ʏᴏᴜ ᴀʀᴇ sᴇɴᴅɪɴɢ ᴛʜᴇ ᴘᴏsᴛ ɪɴ ᴛʜɪs ᴄʜᴀɴɴᴇʟ:\n• <b>{title}</b></blockquote>",
+            parse_mode="HTML",
+            reply_markup=confirm_channel_keyboard(cid),
+        )
+        await q.answer()
+        return
 
-        for cid_str in targets:
-            cid = int(cid_str)
-            if draft.get("photo"):
-                sent = await context.bot.send_photo(
-                    chat_id=cid,
-                    photo=draft["photo"],
-                    caption=draft.get("caption") or "",
-                    parse_mode="HTML",
-                    reply_markup=markup,
-                    disable_notification=not draft.get("notify", True),
-                )
-            else:
-                sent = await context.bot.send_message(
-                    chat_id=cid,
-                    text=draft.get("caption") or "",
-                    parse_mode="HTML",
-                    reply_markup=markup,
-                    disable_notification=not draft.get("notify", True),
-                )
+    if data.startswith("open_react_builder:"):
+        cid = data.split(":", 1)[1]
+        context.user_data["step"] = "wait_post_reactions"
+        context.user_data["react_target_cid"] = cid
+        saved_rx = load_state().get("reactions", DEFAULT_REACTIONS)
+        await q.message.reply_text(
+            REACTION_BUILDER_GUIDE,
+            parse_mode="HTML",
+            reply_markup=reaction_builder_keyboard(cid, saved_rx),
+        )
+        await q.answer()
+        return
 
-            if draft.get("reactions") and active_reactions:
-                try:
-                    await context.bot.set_message_reaction(
-                        chat_id=cid,
-                        message_id=sent.message_id,
-                        reaction=[ReactionTypeEmoji(e) for e in active_reactions],
-                    )
-                except TelegramError:
-                    pass
+    if data.startswith("apply_saved_react:"):
+        cid = data.split(":", 1)[1]
+        saved_rx = load_state().get("reactions", DEFAULT_REACTIONS)
+        draft = context.user_data.setdefault("draft", {})
+        draft["reactions"] = True
+        draft["custom_reactions"] = list(saved_rx)
+        draft["reaction_rows"] = [saved_rx[:2]] if saved_rx else []
+        context.user_data["step"] = None
+        title = admin_channels.get(cid, "Channel")
+        await q.message.reply_text(
+            f"<blockquote>✅ <b>ʀᴇᴀᴄᴛɪᴏɴs ᴀᴅᴅᴇᴅ</b>\n• <b>{title}</b></blockquote>",
+            parse_mode="HTML",
+            reply_markup=confirm_channel_keyboard(cid),
+        )
+        await q.answer("Reactions added!")
+        return
 
-            if draft.get("pin"):
-                try:
-                    await context.bot.pin_chat_message(chat_id=cid, message_id=sent.message_id, disable_notification=True)
-                except TelegramError:
-                    pass
-
-            increment_sent_count(1)
-
+    if data.startswith("confirm_send:"):
+        cid = data.split(":", 1)[1]
+        draft = context.user_data.get("draft")
+        if not draft or cid not in admin_channels:
+            await q.answer("Draft ya channel missing hai.", show_alert=True)
+            return
+        await _publish_draft_to_channel(context, int(cid), draft)
         context.user_data["draft"] = None
-        await q.message.reply_text("<blockquote>🚀 <b>ᴘᴏsᴛ sᴇɴᴛ!</b></blockquote>", parse_mode="HTML", reply_markup=channel_help_menu(admin_channels))
+        await q.message.reply_text(
+            "<blockquote>🚀 <b>ᴘᴏsᴛ sᴇɴᴛ!</b></blockquote>",
+            parse_mode="HTML",
+            reply_markup=channel_help_menu(admin_channels),
+        )
         await q.answer("Sent!")
         return
 
@@ -685,18 +824,46 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     step = context.user_data.get("step")
 
     if step == "wait_reactions":
-        emojis = extract_emojis(msg.text or "")
-        if not emojis:
-            await msg.reply_text("Kam se kam 1 valid emoji bhejo (e.g. 😍 💗).")
+        rows, flat = parse_reaction_rows(msg.text or "")
+        if not flat:
+            flat = extract_emojis(msg.text or "")
+        if not flat:
+            await msg.reply_text("Kam se kam 1 valid emoji bhejo (e.g. 💗 / 💗).")
             return
         state = load_state()
-        state["reactions"] = emojis
+        state["reactions"] = flat
         save_state(state)
         context.user_data["step"] = None
+        markup = (
+            post_action_keyboard()
+            if context.user_data.get("draft")
+            else channel_help_menu(get_admin_channels())
+        )
         await msg.reply_text(
-            f"<blockquote>✅ <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴs ᴜᴘᴅᴀᴛᴇᴅ!</b>\n{' '.join(emojis)}</blockquote>",
+            f"<blockquote>✅ <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴs ᴜᴘᴅᴀᴛᴇᴅ!</b>\n{' '.join(flat)}</blockquote>",
             parse_mode="HTML",
-            reply_markup=channel_help_menu(get_admin_channels()),
+            reply_markup=markup,
+        )
+        return
+
+    if step == "wait_post_reactions":
+        rows, flat = parse_reaction_rows(msg.text or "")
+        if not flat:
+            flat = extract_emojis(msg.text or "")
+        if not flat:
+            await msg.reply_text("Valid emoji bhejo (e.g. 💗 / 💗 ya 🥵 / 😅 / 💗).")
+            return
+        draft = context.user_data.setdefault("draft", {})
+        draft["reactions"] = True
+        draft["custom_reactions"] = flat
+        draft["reaction_rows"] = rows
+        cid = str(context.user_data.get("react_target_cid") or "")
+        context.user_data["step"] = None
+        title = get_admin_channels().get(cid, "Channel")
+        await msg.reply_text(
+            f"<blockquote>✅ <b>ʀᴇᴀᴄᴛɪᴏɴs sᴇᴛ</b>\n• <b>{title}</b></blockquote>",
+            parse_mode="HTML",
+            reply_markup=confirm_channel_keyboard(cid),
         )
         return
 
