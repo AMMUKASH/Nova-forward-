@@ -2,7 +2,14 @@ from datetime import datetime, timezone
 import json
 import os
 from typing import Any, Dict, List
-from telegram import ChatMemberUpdated, InlineKeyboardMarkup, InputMediaPhoto, ReactionTypeEmoji, Update
+from telegram import (
+    Bot,
+    ChatMemberUpdated,
+    InlineKeyboardMarkup,
+    InputMediaPhoto,
+    ReactionTypeEmoji,
+    Update,
+)
 from telegram.error import TelegramError
 from telegram.ext import ContextTypes
 from config import (
@@ -10,72 +17,130 @@ from config import (
     DEFAULT_REACTIONS,
     FSUB_CHANNELS,
     LOG_GROUP_ID,
+    MONGO_URI,
     OWNER_ID,
+    SEED_ADMIN_CHANNELS,
     START_IMAGE,
     STATE_FILE,
 )
 from keyboards import (
+    button_step_keyboard,
     channel_help_menu,
     edit_type_keyboard,
     fsub_keyboard,
     input_back_keyboard,
     post_action_keyboard,
+    reaction_step_keyboard,
     saved_posts_keyboard,
     send_target_keyboard,
     stats_keyboard,
     yes_no_keyboard,
 )
-from parser import Btn, extract_emojis, make_button, parse_buttons, parse_post_link, random_style, rows_to_markup
+from parser import (
+    Btn,
+    extract_emojis,
+    make_button,
+    parse_buttons,
+    parse_post_link,
+    random_style,
+    rows_to_markup,
+)
 
 FULL_GUIDE_TEXT = (
     "<blockquote>"
     "📘 <b>ꜰᴜʟʟ ɢᴜɪᴅᴇ — ɴᴏᴠᴀ ꜰᴡᴅ ʙᴏᴛ</b>\n\n"
     "1️⃣ <b>ᴀᴅᴅ ᴄʜᴀɴɴᴇʟ</b>: ʙᴏᴛ ᴋᴏ ᴄʜᴀɴɴᴇʟ ᴍᴇ ᴀᴅᴍɪɴ ʙᴀɴᴀᴏ -> ᴀᴜᴛᴏ-ᴅᴇᴛᴇᴄᴛ ʜᴏɢᴀ.\n"
     "2️⃣ <b>ᴄʀᴇᴀᴛᴇ ᴘᴏsᴛs</b>: ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴ -> ɪᴍɢ+ᴄᴀᴘᴛɪᴏɴ / ᴄᴀᴘᴛɪᴏɴ -> ʙᴜᴛᴛᴏɴs -> ʀᴇᴀᴄᴛɪᴏɴ -> ᴘɪɴ -> sᴀᴠᴇ/sᴇɴᴅ.\n"
-    "3️⃣ <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ (/setreact)</b>: ᴋʜᴜᴅᴋɪ ᴄʜᴏɪᴄᴇ ᴋᴇ ᴇᴍᴏᴊɪs sᴇᴛ ᴋᴀʀᴏ:\n"
-    "   <code>😍 💗\n   🌚 😡</code>\n"
-    "4️⃣ <b>ʙᴜᴛᴛᴏɴ ꜰᴏʀᴍᴀᴛ (ᴜɴʟɪᴍɪᴛᴇᴅ)</b>:\n"
-    "   • <code>Label - https://t.me/link &amp;&amp; Btn2 - https://t.me/link</code>\n"
-    "   • <code>Alert - popup: Text here</code>\n"
-    "   • <code>😍 💗</code> (ᴇᴍᴏᴊɪ-ᴏɴʟʏ ʙᴜᴛᴛᴏɴ)\n"
-    "   • ɴᴇᴡ ʟɪɴᴇ = ɴᴇᴡ ʀᴏᴡ (ᴋɪᴛɴᴇ ʙʜɪ ʀᴏᴡs/ʙᴜᴛᴛᴏɴs)\n"
-    "5️⃣ <b>ᴇᴅɪᴛ ᴀʟʟ ᴘᴏsᴛ</b>: ᴘᴏsᴛ ʟɪɴᴋ ʙʜᴇᴊᴏ -> ʙᴜᴛᴛᴏɴs / ɪᴍɢ+ᴄᴀᴘᴛɪᴏɴ / ᴄᴀᴘᴛɪᴏɴ ᴇᴅɪᴛ ᴋᴀʀᴏ.\n"
+    "3️⃣ <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ (/setreact)</b>: <code>😍 💗\n🌚 😡</code>\n"
+    "4️⃣ <b>ʙᴜᴛᴛᴏɴs</b>: <code>Label - https://t.me/link &amp;&amp; Btn2 - popup: Alert</code>\n"
+    "5️⃣ <b>ᴇᴅɪᴛ ᴀʟʟ ᴘᴏsᴛ</b>: ᴘᴏsᴛ ʟɪɴᴋ ʙʜᴇᴊᴏ -> ʙᴜᴛᴛᴏɴs / ɪᴍɢ+ᴄᴀᴘᴛɪᴏɴ / ᴄᴀᴘᴛɪᴏɴ.\n"
     "6️⃣ <b>sᴛᴀᴛs (/stat)</b>: ᴜsᴇʀs, ᴀᴅᴍɪɴ ᴄʜᴀɴɴᴇʟs, sᴀᴠᴇᴅ ᴘᴏsᴛs &amp; sᴇɴᴛ ᴄᴏᴜɴᴛ.\n"
     "</blockquote>"
 )
 
+BUTTON_STEP_GUIDE = (
+    "<blockquote>"
+    "🔘 <b>ʙᴜᴛᴛᴏɴs ɢᴜɪᴅᴇ (ᴀᴜᴛᴏ ʀᴀɴᴅᴏᴍ ᴄᴏʟᴏʀ)</b>\n"
+    "• sɪɴɢʟᴇ: <code>Button - https://t.me/Link</code>\n"
+    "• sᴀᴍᴇ ʀᴏᴡ: <code>Btn1 - https://t.me/A &amp;&amp; Btn2 - https://t.me/B</code>\n"
+    "• ᴘᴏᴘᴜᴘ: <code>Alert - popup: Text here</code>\n"
+    "• ᴇᴍᴏᴊɪ ʙᴛɴ: <code>😍 💗</code>\n"
+    "• ɴᴇᴡ ʟɪɴᴇ = ɴᴇᴡ ʀᴏᴡ (ᴋɪᴛɴᴇ ʙʜɪ ʀᴏᴡs/ʙᴛɴs)\n"
+    "</blockquote>"
+)
+
+REACTION_STEP_GUIDE = (
+    "<blockquote>"
+    "✨ <b>ʀᴇᴀᴄᴛɪᴏɴs ɢᴜɪᴅᴇ (ᴜɴʟɪᴍɪᴛᴇᴅ)</b>\n"
+    "• ᴀᴜᴛᴏ ʀᴇᴀᴄᴛ ᴍᴇ ᴄᴜʀʀᴇɴᴛ ᴄʜᴏɪᴄᴇ: <b>{current}</b>\n"
+    "• ᴋʜᴜᴅᴋɪ ᴄʜᴏɪᴄᴇ: <code>🎭 ᴄᴜsᴛᴏᴍ ʀᴇᴀᴄᴛ</code> ʏᴀ <code>/setreact</code>\n"
+    "• ꜰᴏʀᴍᴀᴛ: <code>😍 💗\n🌚 😡</code>\n"
+    "</blockquote>"
+)
+
+_MONGO_COLLECTION = None
+
+
+def _get_mongo_collection():
+    global _MONGO_COLLECTION
+    if not MONGO_URI:
+        return None
+    if _MONGO_COLLECTION is not None:
+        return _MONGO_COLLECTION
+    try:
+        from pymongo import MongoClient
+
+        client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=3000)
+        _MONGO_COLLECTION = client["nova_fwd_bot"]["state"]
+        return _MONGO_COLLECTION
+    except Exception:
+        return None
+
 
 def load_state() -> Dict[str, Any]:
+    default = {
+        "users": [],
+        "admin_channels": dict(SEED_ADMIN_CHANNELS),
+        "saved_posts": [],
+        "sent_count": 0,
+        "reactions": list(DEFAULT_REACTIONS),
+    }
+    col = _get_mongo_collection()
+    if col is not None:
+        try:
+            doc = col.find_one({"_id": "main"})
+            if doc:
+                doc.pop("_id", None)
+                merged = {**default, **doc}
+                merged["admin_channels"] = {**SEED_ADMIN_CHANNELS, **merged.get("admin_channels", {})}
+                return merged
+        except Exception:
+            pass
+
     if not os.path.exists(STATE_FILE):
-        return {
-            "users": [],
-            "admin_channels": {},
-            "saved_posts": [],
-            "sent_count": 0,
-            "reactions": list(DEFAULT_REACTIONS),
-        }
+        return default
     try:
         with open(STATE_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
-            data.setdefault("users", [])
-            data.setdefault("admin_channels", {})
-            data.setdefault("saved_posts", [])
-            data.setdefault("sent_count", 0)
-            data.setdefault("reactions", list(DEFAULT_REACTIONS))
-            return data
+            merged = {**default, **data}
+            merged["admin_channels"] = {**SEED_ADMIN_CHANNELS, **merged.get("admin_channels", {})}
+            return merged
     except Exception:
-        return {
-            "users": [],
-            "admin_channels": {},
-            "saved_posts": [],
-            "sent_count": 0,
-            "reactions": list(DEFAULT_REACTIONS),
-        }
+        return default
 
 
 def save_state(state: Dict[str, Any]) -> None:
-    with open(STATE_FILE, "w", encoding="utf-8") as f:
-        json.dump(state, f, ensure_ascii=False, indent=2)
+    col = _get_mongo_collection()
+    if col is not None:
+        try:
+            col.update_one({"_id": "main"}, {"$set": state}, upsert=True)
+        except Exception:
+            pass
+    try:
+        with open(STATE_FILE, "w", encoding="utf-8") as f:
+            json.dump(state, f, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
 
 
 def record_user(user_id: int) -> None:
@@ -105,6 +170,40 @@ def increment_sent_count(amount: int = 1) -> None:
     save_state(state)
 
 
+async def sync_admin_channels_on_startup(bot: Bot) -> None:
+    state = load_state()
+    channels: Dict[str, str] = dict(state.get("admin_channels", {}))
+    me = await bot.get_me()
+    updated: Dict[str, str] = {}
+
+    for cid_str, title in channels.items():
+        try:
+            cid = int(cid_str)
+            chat = await bot.get_chat(cid)
+            member = await bot.get_chat_member(cid, me.id)
+            if member.status in ("administrator", "creator"):
+                updated[str(cid)] = chat.title or title
+        except TelegramError:
+            continue
+
+    state["admin_channels"] = updated
+    save_state(state)
+
+
+async def get_missing_fsub_channels(user_id: int, bot: Bot) -> List[Dict[str, str]]:
+    if user_id == OWNER_ID:
+        return []
+    missing: List[Dict[str, str]] = []
+    for ch in FSUB_CHANNELS:
+        try:
+            member = await bot.get_chat_member(f"@{ch['username']}", user_id)
+            if member.status in ("left", "kicked"):
+                missing.append(ch)
+        except TelegramError:
+            continue
+    return missing
+
+
 async def send_log_page(context: ContextTypes.DEFAULT_TYPE, action: str, user: Any, extra: str = "") -> None:
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     uname = f"@{user.username}" if getattr(user, "username", None) else "ɴᴏɴᴇ"
@@ -125,26 +224,11 @@ async def send_log_page(context: ContextTypes.DEFAULT_TYPE, action: str, user: A
         pass
 
 
-async def is_fsub_ok(update: Update, context: ContextTypes.DEFAULT_TYPE) -> bool:
-    user = update.effective_user
-    if not user or user.id == OWNER_ID:
-        return True
-    for ch in FSUB_CHANNELS:
-        try:
-            member = await context.bot.get_chat_member(f"@{ch['username']}", user.id)
-            if member.status in ("left", "kicked"):
-                return False
-        except TelegramError:
-            return False
-    return True
-
-
 def _menu_caption(admin_channels: Dict[str, str]) -> str:
-    count = len(admin_channels)
     return (
         "<blockquote>"
         "✨ <b>ɴᴏᴠᴀ ᴄʜᴀɴɴᴇʟ ʜᴇʟᴘ</b>\n"
-        f"• ᴀᴅᴍɪɴ ᴄʜᴀɴɴᴇʟs: <b>{count}</b>\n"
+        f"• ᴀᴅᴍɪɴ ᴄʜᴀɴɴᴇʟs: <b>{len(admin_channels)}</b>\n"
         "• ᴄʀᴇᴀᴛᴇ ᴘᴏsᴛs, ʀᴇᴀᴄᴛɪᴏɴs, ᴘɪɴ &amp; sᴀᴠᴇ\n"
         "• ꜰᴜᴛᴜʀᴇ-ᴇᴅɪᴛᴀʙʟᴇ ᴍᴏᴅᴜʟᴀʀ ʙᴏᴛ"
         "</blockquote>"
@@ -153,19 +237,14 @@ def _menu_caption(admin_channels: Dict[str, str]) -> str:
 
 def _stats_text() -> str:
     state = load_state()
-    users_count = len(state.get("users", []))
-    channels_count = len(state.get("admin_channels", {}))
-    saved_count = len(state.get("saved_posts", []))
-    sent_count = int(state.get("sent_count", 0))
-    reactions_preview = " ".join(state.get("reactions", DEFAULT_REACTIONS))
     return (
         "<blockquote>"
         "📊 <b>ʙᴏᴛ sᴛᴀᴛs</b>\n"
-        f"• ᴛᴏᴛᴀʟ ᴜsᴇʀs: <b>{users_count}</b>\n"
-        f"• ᴀᴅᴍɪɴ ᴄʜᴀɴɴᴇʟs: <b>{channels_count}</b>\n"
-        f"• sᴀᴠᴇᴅ ᴘᴏsᴛs: <b>{saved_count}</b>\n"
-        f"• ᴛᴏᴛᴀʟ sᴇɴᴛ ᴄᴏᴜɴᴛs: <b>{sent_count}</b>\n"
-        f"• ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴs: <b>{reactions_preview}</b>"
+        f"• ᴛᴏᴛᴀʟ ᴜsᴇʀs: <b>{len(state.get('users', []))}</b>\n"
+        f"• ᴀᴅᴍɪɴ ᴄʜᴀɴɴᴇʟs: <b>{len(state.get('admin_channels', {}))}</b>\n"
+        f"• sᴀᴠᴇᴅ ᴘᴏsᴛs: <b>{len(state.get('saved_posts', []))}</b>\n"
+        f"• ᴛᴏᴛᴀʟ sᴇɴᴛ ᴄᴏᴜɴᴛs: <b>{int(state.get('sent_count', 0))}</b>\n"
+        f"• ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴs: <b>{' '.join(state.get('reactions', DEFAULT_REACTIONS))}</b>"
         "</blockquote>"
     )
 
@@ -182,14 +261,19 @@ async def _prompt_content(message, context: ContextTypes.DEFAULT_TYPE) -> None:
 async def _prompt_buttons(message, context: ContextTypes.DEFAULT_TYPE) -> None:
     context.user_data["step"] = "wait_buttons"
     await message.reply_text(
-        "<blockquote>"
-        "🔘 <b>ʙᴜᴛᴛᴏɴs ʙʜᴇᴊᴏ</b> (ʏᴀ <code>skip</code>)\n"
-        "• <code>Button text - https://t.me/Link &amp;&amp; Btn2 - popup: Alert</code>\n"
-        "• <code>😍 💗</code>\n"
-        "• <code>🌚 😡</code>"
-        "</blockquote>",
+        BUTTON_STEP_GUIDE,
         parse_mode="HTML",
-        reply_markup=input_back_keyboard("back_content"),
+        reply_markup=button_step_keyboard(),
+    )
+
+
+async def _prompt_reactions(message, context: ContextTypes.DEFAULT_TYPE) -> None:
+    context.user_data["step"] = None
+    current = " ".join(load_state().get("reactions", DEFAULT_REACTIONS)) or "—"
+    await message.reply_text(
+        REACTION_STEP_GUIDE.format(current=current),
+        parse_mode="HTML",
+        reply_markup=reaction_step_keyboard(),
     )
 
 
@@ -199,13 +283,16 @@ async def start_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not user or not msg:
         return
     record_user(user.id)
-    if not await is_fsub_ok(update, context):
+
+    missing = await get_missing_fsub_channels(user.id, context.bot)
+    if missing:
         await msg.reply_text(
-            "<blockquote>🔒 <b>ꜰᴏʀᴄᴇ sᴜʙsᴄʀɪʙᴇ</b></blockquote>",
+            "<blockquote>🔒 <b>ꜰᴏʀᴄᴇ sᴜʙsᴄʀɪʙᴇ</b>\nᴊᴏ ᴄʜᴀɴɴᴇʟs ʙᴀǫɪ ʜᴀɪɴ ᴡᴏ ᴊᴏɪɴ ᴋᴀʀᴏ:</blockquote>",
             parse_mode="HTML",
-            reply_markup=fsub_keyboard(),
+            reply_markup=fsub_keyboard(missing),
         )
         return
+
     admin_channels = get_admin_channels()
     context.user_data["step"] = None
     if START_IMAGE.startswith("http"):
@@ -228,11 +315,7 @@ async def stat_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     user = update.effective_user
     if not user or user.id != OWNER_ID:
         return
-    await update.effective_message.reply_text(
-        _stats_text(),
-        parse_mode="HTML",
-        reply_markup=stats_keyboard(),
-    )
+    await update.effective_message.reply_text(_stats_text(), parse_mode="HTML", reply_markup=stats_keyboard())
 
 
 async def guide_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -254,12 +337,7 @@ async def setreact_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     current = " ".join(load_state().get("reactions", DEFAULT_REACTIONS))
     context.user_data["step"] = "wait_reactions"
     await update.effective_message.reply_text(
-        "<blockquote>"
-        "🎭 <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ sᴇᴛᴛᴇʀ</b>\n"
-        f"• ᴄᴜʀʀᴇɴᴛ: <b>{current}</b>\n"
-        "• ᴀᴘɴɪ ᴄʜᴏɪᴄᴇ ᴋᴇ ᴇᴍᴏᴊɪs ʙʜᴇᴊᴏ:\n"
-        "<code>😍 💗\n🌚 😡</code>"
-        "</blockquote>",
+        f"<blockquote>🎭 <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ sᴇᴛᴛᴇʀ</b>\n• ᴄᴜʀʀᴇɴᴛ: <b>{current}</b>\n<code>😍 💗\n🌚 😡</code></blockquote>",
         parse_mode="HTML",
         reply_markup=input_back_keyboard("back_menu"),
     )
@@ -269,8 +347,7 @@ async def on_my_chat_member(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     cmu: ChatMemberUpdated = update.my_chat_member
     if not cmu or cmu.chat.type != "channel":
         return
-    status = cmu.new_chat_member.status
-    is_admin = status in ("administrator", "creator")
+    is_admin = cmu.new_chat_member.status in ("administrator", "creator")
     set_admin_channel(cmu.chat.id, cmu.chat.title or str(cmu.chat.id), is_admin)
     if is_admin:
         admin_channels = get_admin_channels()
@@ -283,12 +360,7 @@ async def on_my_chat_member(update: Update, context: ContextTypes.DEFAULT_TYPE) 
             )
         except TelegramError:
             pass
-        await send_log_page(
-            context,
-            "ᴀᴅᴅ ᴄʜᴀɴɴᴇʟ (ᴀᴜᴛᴏ)",
-            cmu.from_user,
-            f"• ᴄʜᴀɴɴᴇʟ: <b>{cmu.chat.title}</b>",
-        )
+        await send_log_page(context, "ᴀᴅᴅ ᴄʜᴀɴɴᴇʟ (ᴀᴜᴛᴏ)", cmu.from_user, f"• ᴄʜᴀɴɴᴇʟ: <b>{cmu.chat.title}</b>")
 
 
 async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -299,11 +371,17 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     data = q.data or ""
 
     if data == "check_fsub":
-        if await is_fsub_ok(update, context):
+        missing = await get_missing_fsub_channels(user.id, context.bot)
+        if not missing:
             await q.answer("Verified!")
             await start_cmd(update, context)
         else:
-            await q.answer("Pehle saare channels join karo!", show_alert=True)
+            await q.answer("Jo channels baaki hain pehle unhe join karo!", show_alert=True)
+            await q.message.reply_text(
+                "<blockquote>🔒 <b>ꜰᴏʀᴄᴇ sᴜʙsᴄʀɪʙᴇ</b></blockquote>",
+                parse_mode="HTML",
+                reply_markup=fsub_keyboard(missing),
+            )
         return
 
     if data.startswith("pop:"):
@@ -323,11 +401,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
     if data == "back_menu":
         context.user_data["step"] = None
-        await q.message.reply_text(
-            _menu_caption(admin_channels),
-            parse_mode="HTML",
-            reply_markup=channel_help_menu(admin_channels),
-        )
+        await q.message.reply_text(_menu_caption(admin_channels), parse_mode="HTML", reply_markup=channel_help_menu(admin_channels))
         await q.answer()
         return
 
@@ -352,12 +426,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         return
 
     if data == "back_react":
-        context.user_data["step"] = None
-        await q.message.reply_text(
-            "<blockquote>✨ <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ ᴀᴅᴅ ᴋᴀʀɴᴀ ʜᴀɪ ʏᴀ ɴʜɪ?</b></blockquote>",
-            parse_mode="HTML",
-            reply_markup=yes_no_keyboard("opt_react", "back_buttons"),
-        )
+        await _prompt_reactions(q.message, context)
         await q.answer()
         return
 
@@ -380,6 +449,23 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         await q.answer()
         return
 
+    if data == "show_btn_guide":
+        await q.message.reply_text(BUTTON_STEP_GUIDE, parse_mode="HTML", reply_markup=button_step_keyboard())
+        await q.answer()
+        return
+
+    if data == "skip_buttons":
+        context.user_data.setdefault("draft", {})["buttons"] = []
+        await _prompt_reactions(q.message, context)
+        await q.answer("Skipped")
+        return
+
+    if data == "show_react_guide":
+        current = " ".join(load_state().get("reactions", DEFAULT_REACTIONS)) or "—"
+        await q.message.reply_text(REACTION_STEP_GUIDE.format(current=current), parse_mode="HTML", reply_markup=reaction_step_keyboard())
+        await q.answer()
+        return
+
     if data == "show_stats":
         await q.message.reply_text(_stats_text(), parse_mode="HTML", reply_markup=stats_keyboard())
         await q.answer()
@@ -398,12 +484,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         current = " ".join(load_state().get("reactions", DEFAULT_REACTIONS))
         context.user_data["step"] = "wait_reactions"
         await q.message.reply_text(
-            "<blockquote>"
-            "🎭 <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ sᴇᴛᴛᴇʀ</b>\n"
-            f"• ᴄᴜʀʀᴇɴᴛ: <b>{current}</b>\n"
-            "• ᴇᴍᴏᴊɪs ʙʜᴇᴊᴏ:\n"
-            "<code>😍 💗\n🌚 😡</code>"
-            "</blockquote>",
+            f"<blockquote>🎭 <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ sᴇᴛᴛᴇʀ</b>\n• ᴄᴜʀʀᴇɴᴛ: <b>{current}</b>\n<code>😍 💗\n🌚 😡</code></blockquote>",
             parse_mode="HTML",
             reply_markup=input_back_keyboard("back_menu"),
         )
@@ -458,11 +539,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         state = load_state()
         state["saved_posts"].append(dict(draft))
         save_state(state)
-        await q.message.reply_text(
-            "<blockquote>✅ <b>ᴘᴏsᴛ sᴀᴠᴇᴅ!</b></blockquote>",
-            parse_mode="HTML",
-            reply_markup=channel_help_menu(admin_channels),
-        )
+        await q.message.reply_text("<blockquote>✅ <b>ᴘᴏsᴛ sᴀᴠᴇᴅ!</b></blockquote>", parse_mode="HTML", reply_markup=channel_help_menu(admin_channels))
         await q.answer("Saved!")
         return
 
@@ -471,11 +548,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         if not posts:
             await q.answer("Koi saved post nahi hai.", show_alert=True)
             return
-        await q.message.reply_text(
-            "<blockquote>🗂️ <b>sᴀᴠᴇᴅ ᴘᴏsᴛs</b></blockquote>",
-            parse_mode="HTML",
-            reply_markup=saved_posts_keyboard(posts),
-        )
+        await q.message.reply_text("<blockquote>🗂️ <b>sᴀᴠᴇᴅ ᴘᴏsᴛs</b></blockquote>", parse_mode="HTML", reply_markup=saved_posts_keyboard(posts))
         await q.answer()
         return
 
@@ -484,11 +557,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         posts = load_state().get("saved_posts", [])
         if 0 <= idx < len(posts):
             context.user_data["draft"] = dict(posts[idx])
-            await q.message.reply_text(
-                "<blockquote>📄 <b>ᴘᴏsᴛ ʟᴏᴀᴅᴇᴅ</b></blockquote>",
-                parse_mode="HTML",
-                reply_markup=post_action_keyboard(),
-            )
+            await q.message.reply_text("<blockquote>📄 <b>ᴘᴏsᴛ ʟᴏᴀᴅᴇᴅ</b></blockquote>", parse_mode="HTML", reply_markup=post_action_keyboard())
         await q.answer()
         return
 
@@ -551,22 +620,14 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
             if draft.get("pin"):
                 try:
-                    await context.bot.pin_chat_message(
-                        chat_id=cid,
-                        message_id=sent.message_id,
-                        disable_notification=True,
-                    )
+                    await context.bot.pin_chat_message(chat_id=cid, message_id=sent.message_id, disable_notification=True)
                 except TelegramError:
                     pass
 
             increment_sent_count(1)
 
         context.user_data["draft"] = None
-        await q.message.reply_text(
-            "<blockquote>🚀 <b>ᴘᴏsᴛ sᴇɴᴛ!</b></blockquote>",
-            parse_mode="HTML",
-            reply_markup=channel_help_menu(admin_channels),
-        )
+        await q.message.reply_text("<blockquote>🚀 <b>ᴘᴏsᴛ sᴇɴᴛ!</b></blockquote>", parse_mode="HTML", reply_markup=channel_help_menu(admin_channels))
         await q.answer("Sent!")
         return
 
@@ -582,22 +643,14 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
     if data.startswith("edit_mode:"):
         mode = data.split(":", 1)[1]
-        step_map = {
-            "buttons": "wait_edit_buttons",
-            "media": "wait_edit_media",
-            "caption": "wait_edit_caption",
-        }
+        step_map = {"buttons": "wait_edit_buttons", "media": "wait_edit_media", "caption": "wait_edit_caption"}
         context.user_data["step"] = step_map[mode]
         prompts = {
-            "buttons": "🔘 <b>ɴᴀʏᴇ ʙᴜᴛᴛᴏɴs ʙʜᴇᴊᴏ:</b>\n<code>Label - https://t.me/link</code>",
+            "buttons": BUTTON_STEP_GUIDE,
             "media": "🖼️ <b>ɴᴀʏɪ ɪᴍɢ + ᴄᴀᴘᴛɪᴏɴ ʙʜᴇᴊᴏ:</b>",
             "caption": "📝 <b>ɴᴀʏᴀ ᴄᴀᴘᴛɪᴏɴ ʙʜᴇᴊᴏ:</b>",
         }
-        await q.message.reply_text(
-            f"<blockquote>{prompts[mode]}</blockquote>",
-            parse_mode="HTML",
-            reply_markup=input_back_keyboard("back_menu"),
-        )
+        await q.message.reply_text(prompts[mode], parse_mode="HTML", reply_markup=input_back_keyboard("back_menu"))
         await q.answer()
         return
 
@@ -658,12 +711,7 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         raw = (msg.text or "").strip()
         draft = context.user_data.setdefault("draft", {})
         draft["buttons"] = [] if raw.lower() == "skip" else parse_buttons(raw)
-        context.user_data["step"] = None
-        await msg.reply_text(
-            "<blockquote>✨ <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ ᴀᴅᴅ ᴋᴀʀɴᴀ ʜᴀɪ ʏᴀ ɴʜɪ?</b></blockquote>",
-            parse_mode="HTML",
-            reply_markup=yes_no_keyboard("opt_react", "back_buttons"),
-        )
+        await _prompt_reactions(msg, context)
         return
 
     if step == "wait_edit_link":
@@ -673,11 +721,7 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
             return
         context.user_data["edit_target"] = (chat_id, msg_id)
         context.user_data["step"] = None
-        await msg.reply_text(
-            "<blockquote>✏️ <b>ᴋʏᴀ ᴇᴅɪᴛ ᴋᴀʀɴᴀ ʜᴀɪ?</b></blockquote>",
-            parse_mode="HTML",
-            reply_markup=edit_type_keyboard(),
-        )
+        await msg.reply_text("<blockquote>✏️ <b>ᴋʏᴀ ᴇᴅɪᴛ ᴋᴀʀɴᴀ ʜᴀɪ?</b></blockquote>", parse_mode="HTML", reply_markup=edit_type_keyboard())
         return
 
     target = context.user_data.get("edit_target")
@@ -686,11 +730,7 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         markup = rows_to_markup(parse_buttons(msg.text or ""))
         await context.bot.edit_message_reply_markup(chat_id=chat_id, message_id=msg_id, reply_markup=markup)
         context.user_data["step"] = None
-        await msg.reply_text(
-            "<blockquote>✅ <b>ʙᴜᴛᴛᴏɴs ᴜᴘᴅᴀᴛᴇᴅ!</b></blockquote>",
-            parse_mode="HTML",
-            reply_markup=channel_help_menu(get_admin_channels()),
-        )
+        await msg.reply_text("<blockquote>✅ <b>ʙᴜᴛᴛᴏɴs ᴜᴘᴅᴀᴛᴇᴅ!</b></blockquote>", parse_mode="HTML", reply_markup=channel_help_menu(get_admin_channels()))
         return
 
     if step == "wait_edit_media" and target and msg.photo:
@@ -698,11 +738,7 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         media = InputMediaPhoto(media=msg.photo[-1].file_id, caption=msg.caption_html or "", parse_mode="HTML")
         await context.bot.edit_message_media(chat_id=chat_id, message_id=msg_id, media=media)
         context.user_data["step"] = None
-        await msg.reply_text(
-            "<blockquote>✅ <b>ɪᴍɢ + ᴄᴀᴘᴛɪᴏɴ ᴜᴘᴅᴀᴛᴇᴅ!</b></blockquote>",
-            parse_mode="HTML",
-            reply_markup=channel_help_menu(get_admin_channels()),
-        )
+        await msg.reply_text("<blockquote>✅ <b>ɪᴍɢ + ᴄᴀᴘᴛɪᴏɴ ᴜᴘᴅᴀᴛᴇᴅ!</b></blockquote>", parse_mode="HTML", reply_markup=channel_help_menu(get_admin_channels()))
         return
 
     if step == "wait_edit_caption" and target:
@@ -713,11 +749,7 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         except TelegramError:
             await context.bot.edit_message_text(chat_id=chat_id, message_id=msg_id, text=cap, parse_mode="HTML")
         context.user_data["step"] = None
-        await msg.reply_text(
-            "<blockquote>✅ <b>ᴄᴀᴘᴛɪᴏɴ ᴜᴘᴅᴀᴛᴇᴅ!</b></blockquote>",
-            parse_mode="HTML",
-            reply_markup=channel_help_menu(get_admin_channels()),
-        )
+        await msg.reply_text("<blockquote>✅ <b>ᴄᴀᴘᴛɪᴏɴ ᴜᴘᴅᴀᴛᴇᴅ!</b></blockquote>", parse_mode="HTML", reply_markup=channel_help_menu(get_admin_channels()))
         return
 
     if step == "wait_broadcast":
