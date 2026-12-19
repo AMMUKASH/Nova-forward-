@@ -17,6 +17,7 @@ from handlers import (
     setreact_cmd,
     start_cmd,
     stat_cmd,
+    sync_admin_channels_on_startup,
 )
 from server import start_health_server
 
@@ -35,6 +36,7 @@ async def run_bot() -> None:
     app.add_handler(MessageHandler(~filters.COMMAND, on_message))
 
     await app.initialize()
+    await sync_admin_channels_on_startup(app.bot)
     await app.start()
     await app.updater.start_polling(allowed_updates=Update.ALL_TYPES)
 
