@@ -17,6 +17,8 @@ from config import (
     DEFAULT_REACTIONS,
     FSUB_CHANNELS,
     LOG_GROUP_ID,
+    MONGO_COLLECTION_NAME,
+    MONGO_DB_NAME,
     MONGO_URI,
     OWNER_ID,
     SEED_ADMIN_CHANNELS,
@@ -28,6 +30,7 @@ from keyboards import (
     channel_help_menu,
     command_guide_keyboard,
     confirm_channel_keyboard,
+    confirm_edit_keyboard,
     edit_type_keyboard,
     fsub_keyboard,
     help_commands_menu,
@@ -167,7 +170,7 @@ def _get_mongo_collection():
         from pymongo import MongoClient
 
         client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=4000)
-        _MONGO_COLLECTION = client["nova_bot"]["state"]
+        _MONGO_COLLECTION = client[MONGO_DB_NAME][MONGO_COLLECTION_NAME]
         return _MONGO_COLLECTION
     except Exception:
         return None
@@ -677,7 +680,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
     if data == "menu_cmds":
         await q.message.reply_text(
-            "<blockquote>📘 <b>ʜᴇʟᴘ &amp; ᴄᴏᴍᴍᴀɴᴅs</b>\nᴋɪsɪ ʙʜɪ ᴄᴏᴍᴍᴀɴᴅ ᴋᴀ ɢᴜɪᴅᴇ ᴅᴇᴋʜɴᴇ ᴋᴇ ʟɪʏᴇ ʙᴜᴛᴛᴏɴ ᴅᴀʙᴀᴏ:</blockquote>",
+            "<blockquote>📘 <b>ʜᴇʟᴘ ᴍᴇɴᴜ &amp; ᴄᴏᴍᴍᴀɴᴅs</b>\nᴋɪsɪ ʙʜɪ ᴄᴏᴍᴍᴀɴᴅ ᴋᴀ ɢᴜɪᴅᴇ ᴅᴇᴋʜɴᴇ ᴋᴇ ʟɪʏᴇ ʙᴜᴛᴛᴏɴ ᴅᴀʙᴀᴏ:</blockquote>",
             parse_mode="HTML",
             reply_markup=help_commands_menu(),
         )
@@ -956,6 +959,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
     if data == "edit_post_link":
         context.user_data["step"] = "wait_edit_link"
+        context.user_data.pop("pending_edit", None)
         await q.message.reply_text(
             "<blockquote>✏️ <b>ᴇᴅɪᴛ ᴀʟʟ ᴘᴏsᴛ</b>\nᴊɪs ᴘᴏsᴛ ᴋᴏ ᴇᴅɪᴛ ᴋᴀʀɴᴀ ʜᴀɪ ᴜsᴋᴀ ʟɪɴᴋ ʙʜᴇᴊᴏ:</blockquote>",
             parse_mode="HTML",
@@ -975,6 +979,78 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         }
         await q.message.reply_text(prompts[mode], parse_mode="HTML", reply_markup=input_back_keyboard("back_menu"))
         await q.answer()
+        return
+
+    if data == "confirm_edit_post":
+        pending = context.user_data.get("pending_edit")
+        target = context.user_data.get("edit_target")
+        if not pending or not target:
+            await q.answer("Pending edit nahi mila.", show_alert=True)
+            return
+        chat_id, msg_id = target
+        mode = pending.get("mode")
+        try:
+            if mode == "buttons":
+                await context.bot.edit_message_reply_markup(
+                    chat_id=chat_id,
+                    message_id=msg_id,
+                    reply_markup=pending.get("markup"),
+                )
+            elif mode == "media":
+                media = InputMediaPhoto(
+                    media=pending["photo"],
+                    caption=pending.get("caption") or "",
+                    parse_mode="HTML",
+                )
+                await context.bot.edit_message_media(
+                    chat_id=chat_id,
+                    message_id=msg_id,
+                    media=media,
+                )
+            elif mode == "caption":
+                cap = pending.get("caption") or ""
+                try:
+                    await context.bot.edit_message_caption(
+                        chat_id=chat_id,
+                        message_id=msg_id,
+                        caption=cap,
+                        parse_mode="HTML",
+                    )
+                except TelegramError:
+                    await context.bot.edit_message_text(
+                        chat_id=chat_id,
+                        message_id=msg_id,
+                        text=cap,
+                        parse_mode="HTML",
+                    )
+        except TelegramError as exc:
+            await q.answer("Edit failed!", show_alert=True)
+            await q.message.reply_text(
+                f"<blockquote>❌ <b>ᴇᴅɪᴛ ꜰᴀɪʟᴇᴅ</b>\n<code>{exc}</code></blockquote>",
+                parse_mode="HTML",
+                reply_markup=edit_type_keyboard(),
+            )
+            return
+
+        context.user_data.pop("pending_edit", None)
+        context.user_data["step"] = None
+        await q.message.reply_text(
+            "<blockquote>✅ <b>ᴘᴏsᴛ ᴇᴅɪᴛ ʜᴏ ɢᴀʏᴀ!</b></blockquote>",
+            parse_mode="HTML",
+            reply_markup=channel_help_menu(admin_channels),
+        )
+        await q.answer("Edited!")
+        return
+
+    if data == "cancel_edit_post":
+        context.user_data.pop("pending_edit", None)
+        context.user_data["step"] = None
+        await q.message.reply_text(
+            "<blockquote>❌ <b>ᴇᴅɪᴛ ᴄᴀɴᴄᴇʟ ʜᴏ ɢᴀʏᴀ.</b></blockquote>",
+            parse_mode="HTML",
+            reply_markup=edit_type_keyboard(),
+        )
+        await q.answer("Cancelled")
         return
 
     if data == "start_broadcast":
@@ -1087,28 +1163,40 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     if step == "wait_edit_buttons" and target:
         chat_id, msg_id = target
         markup = rows_to_markup(parse_buttons(msg.text or ""))
-        await context.bot.edit_message_reply_markup(chat_id=chat_id, message_id=msg_id, reply_markup=markup)
+        context.user_data["pending_edit"] = {"mode": "buttons", "markup": markup}
         context.user_data["step"] = None
-        await msg.reply_text("<blockquote>✅ <b>ʙᴜᴛᴛᴏɴs ᴜᴘᴅᴀᴛᴇᴅ!</b></blockquote>", parse_mode="HTML", reply_markup=channel_help_menu(admin_channels))
+        await msg.reply_text(
+            f"<blockquote>🔘 <b>ʙᴜᴛᴛᴏɴs ᴇᴅɪᴛ ᴄᴏɴꜰɪʀᴍ ᴋᴀʀᴏ</b>\n• ᴛᴀʀɢᴇᴛ: <code>{chat_id}/{msg_id}</code></blockquote>",
+            parse_mode="HTML",
+            reply_markup=confirm_edit_keyboard(),
+        )
         return
 
     if step == "wait_edit_media" and target and msg.photo:
         chat_id, msg_id = target
-        media = InputMediaPhoto(media=msg.photo[-1].file_id, caption=msg.caption_html or "", parse_mode="HTML")
-        await context.bot.edit_message_media(chat_id=chat_id, message_id=msg_id, media=media)
+        context.user_data["pending_edit"] = {
+            "mode": "media",
+            "photo": msg.photo[-1].file_id,
+            "caption": msg.caption_html or "",
+        }
         context.user_data["step"] = None
-        await msg.reply_text("<blockquote>✅ <b>ɪᴍɢ + ᴄᴀᴘᴛɪᴏɴ ᴜᴘᴅᴀᴛᴇᴅ!</b></blockquote>", parse_mode="HTML", reply_markup=channel_help_menu(admin_channels))
+        await msg.reply_text(
+            f"<blockquote>🖼️ <b>ɪᴍɢ + ᴄᴀᴘᴛɪᴏɴ ᴇᴅɪᴛ ᴄᴏɴꜰɪʀᴍ ᴋᴀʀᴏ</b>\n• ᴛᴀʀɢᴇᴛ: <code>{chat_id}/{msg_id}</code></blockquote>",
+            parse_mode="HTML",
+            reply_markup=confirm_edit_keyboard(),
+        )
         return
 
     if step == "wait_edit_caption" and target:
         chat_id, msg_id = target
         cap = msg.text_html or msg.caption_html or ""
-        try:
-            await context.bot.edit_message_caption(chat_id=chat_id, message_id=msg_id, caption=cap, parse_mode="HTML")
-        except TelegramError:
-            await context.bot.edit_message_text(chat_id=chat_id, message_id=msg_id, text=cap, parse_mode="HTML")
+        context.user_data["pending_edit"] = {"mode": "caption", "caption": cap}
         context.user_data["step"] = None
-        await msg.reply_text("<blockquote>✅ <b>ᴄᴀᴘᴛɪᴏɴ ᴜᴘᴅᴀᴛᴇᴅ!</b></blockquote>", parse_mode="HTML", reply_markup=channel_help_menu(admin_channels))
+        await msg.reply_text(
+            f"<blockquote>📝 <b>ᴄᴀᴘᴛɪᴏɴ ᴇᴅɪᴛ ᴄᴏɴꜰɪʀᴍ ᴋᴀʀᴏ</b>\n• ᴛᴀʀɢᴇᴛ: <code>{chat_id}/{msg_id}</code></blockquote>",
+            parse_mode="HTML",
+            reply_markup=confirm_edit_keyboard(),
+        )
         return
 
     if step == "wait_broadcast":
