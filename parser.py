@@ -156,7 +156,7 @@ def rows_to_markup(rows: List[List[dict]]) -> Optional[InlineKeyboardMarkup]:
                 )
             )
         kb.append(kb_row)
-    return InlineKeyboardMarkup(kb)
+    return InlineKeyboardMarkup(kb)hhj
 
 
 def parse_post_link(link: str) -> Tuple[Optional[object], Optional[int]]:
