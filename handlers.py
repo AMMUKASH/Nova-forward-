@@ -386,16 +386,13 @@ def _build_post_markup(draft: Dict[str, Any], strip_style: bool = False):
     return rows_to_markup(rows)
 
 
-def _format_channel_caption(draft: Dict[str, Any], channel_title: str) -> str:
-    header = f"<blockquote><b>{channel_title}</b></blockquote>\n" if channel_title else ""
+def _format_channel_caption(draft: Dict[str, Any], channel_title: str = "") -> str:
     raw_cap = (draft.get("caption") or "").strip()
     if not raw_cap:
-        return header.strip()
+        return ""
     if "<blockquote" in raw_cap:
-        body_cap = raw_cap
-    else:
-        body_cap = f"<blockquote>{raw_cap}</blockquote>"
-    return (header + body_cap).strip()
+        return raw_cap
+    return f"<blockquote>{raw_cap}</blockquote>"
 
 
 async def _publish_draft_to_channel(
