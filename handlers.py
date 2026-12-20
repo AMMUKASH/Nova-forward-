@@ -58,7 +58,7 @@ FULL_GUIDE_TEXT = (
     "<blockquote>"
     "📘 <b>ꜰᴜʟʟ ɢᴜɪᴅᴇ — ɴᴏᴠᴀ ꜰᴡᴅ ʙᴏᴛ</b>\n\n"
     "1️⃣ <b>ᴀᴅᴅ ᴄʜᴀɴɴᴇʟ</b>: ʙᴏᴛ ᴋᴏ ᴄʜᴀɴɴᴇʟ ᴍᴇ ᴀᴅᴍɪɴ ʙᴀɴᴀᴏ -> ᴀᴜᴛᴏ-ᴅᴇᴛᴇᴄᴛ ʜᴏɢᴀ (ɢʀᴏᴜᴘs ᴇxᴄʟᴜᴅᴇᴅ).\n"
-    "2️⃣ <b>ᴄʀᴇᴀᴛᴇ ᴘᴏsᴛs</b>: ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴ -> ɪᴍɢ+ᴄᴀᴘᴛɪᴏɴ / ᴄᴀᴘᴛɪᴏɴ -> ʙᴜᴛᴛᴏɴs -> ʀᴇᴀᴄᴛɪᴏɴ -> ᴘɪɴ -> sᴀᴠᴇ/sᴇɴᴅ.\n"
+    "2️⃣ <b>ᴄʀᴇᴀᴛᴇ ᴘᴏsᴛs</b>: ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴ -> ᴍᴇᴅɪᴀ/ᴄᴀᴘᴛɪᴏɴ -> ʙᴜᴛᴛᴏɴs -> ʀᴇᴀᴄᴛɪᴏɴ -> ᴘɪɴ -> sᴀᴠᴇ/sᴇɴᴅ.\n"
     "3️⃣ <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ (/setreact)</b>: <code>💗 / 💗</code> ʏᴀ <code>🥵 / 😅 / 💗</code>\n"
     "4️⃣ <b>ʙᴜᴛᴛᴏɴs</b>: <code>Label - t.me/LinkExample &amp;&amp; Btn2 - popup: Alert</code>\n"
     "5️⃣ <b>ᴇᴅɪᴛ ᴀʟʟ ᴘᴏsᴛ</b>: ᴘᴏsᴛ ʟɪɴᴋ ʙʜᴇᴊᴏ -> ʙᴜᴛᴛᴏɴs / ɪᴍɢ+ᴄᴀᴘᴛɪᴏɴ / ᴄᴀᴘᴛɪᴏɴ.\n"
@@ -78,12 +78,7 @@ BUTTON_STEP_GUIDE = (
     "ʙᴜᴛᴛᴏɴ ᴛᴇxᴛ - t.me/LinkExample\n"
     "ʙᴜᴛᴛᴏɴ ᴛᴇxᴛ - t.me/LinkExample\n\n"
     "• ɪɴsᴇʀᴛ ᴀ ʙᴜᴛᴛᴏɴ ᴛʜᴀᴛ ᴅɪsᴘʟᴀʏs ᴀ ᴘᴏᴘᴜᴘ:\n"
-    "ʙᴜᴛᴛᴏɴ ᴛᴇxᴛ - popup: Text of the popup\n\n"
-    "• sᴜʙsᴄʀɪʙᴇᴅ / ᴜɴsᴜʙsᴄʀɪʙᴇᴅ ᴘᴏᴘᴜᴘ ʙᴜᴛᴛᴏɴ – ɢᴜɪᴅᴇ\n"
-    "• ᴄᴏᴘʏ ʙᴜᴛᴛᴏɴ – ɢᴜɪᴅᴇ\n"
-    "• sʜᴀʀᴇ ʙᴜᴛᴛᴏɴ – ɢᴜɪᴅᴇ\n"
-    "• ᴄᴏᴍᴍᴇɴᴛs ʙᴜᴛᴛᴏɴ – ɢᴜɪᴅᴇ\n"
-    "• ᴄᴏʟᴏʀᴇᴅ ʙᴜᴛᴛᴏɴs ᴀɴᴅ ʙᴜᴛᴛᴏɴs ᴡɪᴛʜ ᴘʀᴇᴍɪᴜᴍ ᴇᴍᴏᴊɪ – ɢᴜɪᴅᴇ"
+    "ʙᴜᴛᴛᴏɴ ᴛᴇxᴛ - popup: Text of the popup\n"
     "</blockquote>"
 )
 
@@ -108,7 +103,7 @@ COMMAND_GUIDES: Dict[str, Tuple[str, str]] = {
     "create_post": (
         "<blockquote>"
         "✉️ <b>ᴄʀᴇᴀᴛᴇ ᴘᴏsᴛs — ɢᴜɪᴅᴇ</b>\n"
-        "• ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴ ᴄʜᴜɴᴏ -> ɪᴍɢ+ᴄᴀᴘᴛɪᴏɴ ʏᴀ ᴄᴀᴘᴛɪᴏɴ ʙʜᴇᴊᴏ\n"
+        "• ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴ ᴄʜᴜɴᴏ -> ᴍᴇᴅɪᴀ/ᴄᴀᴘᴛɪᴏɴ ʙʜᴇᴊᴏ\n"
         "• ᴜɴʟɪᴍɪᴛᴇᴅ ʙᴜᴛᴛᴏɴs/ᴘᴏᴘᴜᴘs -> ʀᴇᴀᴄᴛɪᴏɴ -> ᴘɪɴ -> ᴄʜᴀɴɴᴇʟ ᴄᴏɴꜰɪʀᴍ"
         "</blockquote>",
         "create_post",
@@ -116,7 +111,7 @@ COMMAND_GUIDES: Dict[str, Tuple[str, str]] = {
     "edit_post": (
         "<blockquote>"
         "✏️ <b>ᴇᴅɪᴛ ᴀʟʟ ᴘᴏsᴛ — ɢᴜɪᴅᴇ</b>\n"
-        "• ᴋɪsɪ ʙʜɪ ᴄʜᴀɴɴᴇʟ ᴘᴏsᴛ ᴋᴀ ʟɪɴᴋ (<code>t.me/c/...</code> ʏᴀ <code>t.me/...</code>) ʙʜᴇᴊᴏ\n"
+        "• ᴘᴏsᴛ ʟɪɴᴋ (<code>t.me/c/...</code> ʏᴀ <code>t.me/...</code>) ʙʜᴇᴊᴏ\n"
         "• ʙᴜᴛᴛᴏɴs, ɪᴍɢ+ᴄᴀᴘᴛɪᴏɴ, ʏᴀ ᴄᴀᴘᴛɪᴏɴ ᴏɴʟʏ ᴇᴅɪᴛ ᴋᴀʀᴏ"
         "</blockquote>",
         "edit_post_link",
@@ -151,10 +146,7 @@ COMMAND_GUIDES: Dict[str, Tuple[str, str]] = {
         "</blockquote>",
         "start_broadcast",
     ),
-    "full_guide": (
-        FULL_GUIDE_TEXT,
-        "create_post",
-    ),
+    "full_guide": (FULL_GUIDE_TEXT, "create_post"),
 }
 
 _MONGO_COLLECTION = None
@@ -370,50 +362,102 @@ def _stats_text() -> str:
     )
 
 
-def _build_post_markup(draft: Dict[str, Any]):
-    rows = list(draft.get("buttons") or [])
+def _build_post_markup(draft: Dict[str, Any], strip_style: bool = False):
+    rows = []
+    for row in (draft.get("buttons") or []):
+        new_row = []
+        for item in row:
+            d = dict(item)
+            if strip_style:
+                d.pop("style", None)
+            new_row.append(d)
+        if new_row:
+            rows.append(new_row)
+
     for r_idx, e_row in enumerate(draft.get("reaction_rows") or []):
-        rows.append([
-            {
-                "text": " / ".join(e_row),
-                "popup": f"Reaction: {' '.join(e_row)}",
-                "cb": f"pop:r:{r_idx}",
-                "style": random_style(),
-            }
-        ])
+        btn_def = {
+            "text": " / ".join(e_row),
+            "popup": f"Reaction: {' '.join(e_row)}",
+            "cb": f"pop:r:{r_idx}",
+        }
+        if not strip_style:
+            btn_def["style"] = random_style()
+        rows.append([btn_def])
     return rows_to_markup(rows)
+
+
+def _format_channel_caption(draft: Dict[str, Any], channel_title: str) -> str:
+    header = f"<blockquote><b>{channel_title}</b></blockquote>\n" if channel_title else ""
+    raw_cap = (draft.get("caption") or "").strip()
+    if not raw_cap:
+        return header.strip()
+    if "<blockquote" in raw_cap:
+        body_cap = raw_cap
+    else:
+        body_cap = f"<blockquote>{raw_cap}</blockquote>"
+    return (header + body_cap).strip()
 
 
 async def _publish_draft_to_channel(
     context: ContextTypes.DEFAULT_TYPE,
     cid: int,
     draft: Dict[str, Any],
+    channel_title: str = "",
     override_reactions: Optional[List[str]] = None,
 ) -> None:
-    markup = _build_post_markup(draft)
     active_reactions = (
         override_reactions
         if override_reactions is not None
         else (draft.get("custom_reactions") or load_state().get("reactions", DEFAULT_REACTIONS))
     )
+    final_caption = _format_channel_caption(draft, channel_title)
+    spoiler = bool(draft.get("spoiler"))
 
-    if draft.get("photo"):
-        sent = await context.bot.send_photo(
+    async def _send_with_markup(markup):
+        if draft.get("video"):
+            return await context.bot.send_video(
+                chat_id=cid,
+                video=draft["video"],
+                caption=final_caption or None,
+                parse_mode="HTML" if final_caption else None,
+                has_spoiler=spoiler,
+                reply_markup=markup,
+                disable_notification=not draft.get("notify", True),
+            )
+        if draft.get("animation"):
+            return await context.bot.send_animation(
+                chat_id=cid,
+                animation=draft["animation"],
+                caption=final_caption or None,
+                parse_mode="HTML" if final_caption else None,
+                has_spoiler=spoiler,
+                reply_markup=markup,
+                disable_notification=not draft.get("notify", True),
+            )
+        if draft.get("photo"):
+            return await context.bot.send_photo(
+                chat_id=cid,
+                photo=draft["photo"],
+                caption=final_caption or None,
+                parse_mode="HTML" if final_caption else None,
+                has_spoiler=spoiler,
+                reply_markup=markup,
+                disable_notification=not draft.get("notify", True),
+            )
+        return await context.bot.send_message(
             chat_id=cid,
-            photo=draft["photo"],
-            caption=draft.get("caption") or "",
-            parse_mode="HTML",
+            text=final_caption or " ",
+            parse_mode="HTML" if final_caption else None,
             reply_markup=markup,
             disable_notification=not draft.get("notify", True),
         )
-    else:
-        sent = await context.bot.send_message(
-            chat_id=cid,
-            text=draft.get("caption") or "",
-            parse_mode="HTML",
-            reply_markup=markup,
-            disable_notification=not draft.get("notify", True),
-        )
+
+    markup = _build_post_markup(draft, strip_style=False)
+    try:
+        sent = await _send_with_markup(markup)
+    except TelegramError:
+        plain_markup = _build_post_markup(draft, strip_style=True)
+        sent = await _send_with_markup(plain_markup)
 
     if (draft.get("reactions") or override_reactions) and active_reactions:
         try:
@@ -441,7 +485,7 @@ async def _publish_draft_to_channel(
 async def _prompt_content(message, context: ContextTypes.DEFAULT_TYPE) -> None:
     context.user_data["step"] = "wait_content"
     await message.reply_text(
-        "<blockquote>🖼️ <b>ɪᴍɢ + ᴄᴀᴘᴛɪᴏɴ ʏᴀ ᴏɴʟʏ ᴄᴀᴘᴛɪᴏɴ ʙʜᴇᴊᴏ:</b></blockquote>",
+        "<blockquote>🖼️ <b>ᴘʜᴏᴛᴏ / ᴠɪᴅᴇᴏ / ɢɪꜰ (sᴘᴏɪʟᴇʀ ʙʜɪ sᴜᴘᴘᴏʀᴛᴇᴅ) + ᴄᴀᴘᴛɪᴏɴ ʏᴀ ᴏɴʟʏ ᴄᴀᴘᴛɪᴏɴ ʙʜᴇᴊᴏ:</b></blockquote>",
         parse_mode="HTML",
         reply_markup=input_back_keyboard("back_notify"),
     )
@@ -594,6 +638,7 @@ async def on_my_chat_member(update: Update, context: ContextTypes.DEFAULT_TYPE) 
             "reactions": False,
             "pin": False,
             "notify": True,
+            "spoiler": False,
             "buttons": [],
             "reaction_rows": [],
             "custom_reactions": [],
@@ -679,12 +724,12 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         return
 
     if data == "menu_cmds":
+        await q.answer()
         await q.message.reply_text(
             "<blockquote>📘 <b>ʜᴇʟᴘ ᴍᴇɴᴜ &amp; ᴄᴏᴍᴍᴀɴᴅs</b>\nᴋɪsɪ ʙʜɪ ᴄᴏᴍᴍᴀɴᴅ ᴋᴀ ɢᴜɪᴅᴇ ᴅᴇᴋʜɴᴇ ᴋᴇ ʟɪʏᴇ ʙᴜᴛᴛᴏɴ ᴅᴀʙᴀᴏ:</blockquote>",
             parse_mode="HTML",
             reply_markup=help_commands_menu(),
         )
-        await q.answer()
         return
 
     if data.startswith("guide_cmd:"):
@@ -694,108 +739,108 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             await q.answer("Guide not found.", show_alert=True)
             return
         guide_text, target_cb = entry
+        await q.answer()
         await q.message.reply_text(
             guide_text,
             parse_mode="HTML",
             reply_markup=command_guide_keyboard(target_cb),
         )
-        await q.answer()
         return
 
     if data == "back_menu":
         context.user_data["step"] = None
-        await q.message.reply_text(_menu_caption(admin_channels), parse_mode="HTML", reply_markup=channel_help_menu(admin_channels))
         await q.answer()
+        await q.message.reply_text(_menu_caption(admin_channels), parse_mode="HTML", reply_markup=channel_help_menu(admin_channels))
         return
 
     if data == "back_notify":
         context.user_data["step"] = None
+        await q.answer()
         await q.message.reply_text(
             "<blockquote>🔔 <b>sᴀʙᴋᴏ ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴ ʙʜᴇᴊɴᴀ ʜᴀɪ ʏᴀ ɴʜɪ?</b></blockquote>",
             parse_mode="HTML",
             reply_markup=yes_no_keyboard("opt_notify", "back_menu"),
         )
-        await q.answer()
         return
 
     if data == "back_content":
-        await _prompt_content(q.message, context)
         await q.answer()
+        await _prompt_content(q.message, context)
         return
 
     if data == "back_buttons":
-        await _prompt_buttons(q.message, context)
         await q.answer()
+        await _prompt_buttons(q.message, context)
         return
 
     if data == "back_react":
-        await _prompt_reactions(q.message, context)
         await q.answer()
+        await _prompt_reactions(q.message, context)
         return
 
     if data == "back_pin":
         context.user_data["step"] = None
+        await q.answer()
         await q.message.reply_text(
             "<blockquote>📌 <b>ᴄᴏɴꜰɪʀᴍ ᴋᴀʀᴏ: ᴄʜᴀɴɴᴇʟ ᴍᴇ ᴘɪɴ ᴋᴀʀɴᴀ ʜᴀɪ ʏᴀ ɴʜɪ?</b></blockquote>",
             parse_mode="HTML",
             reply_markup=yes_no_keyboard("opt_pin", "back_react"),
         )
-        await q.answer()
         return
 
     if data == "back_post_actions":
+        await q.answer()
         await q.message.reply_text(
             "<blockquote>💾 <b>sᴀᴠᴇ ᴘᴏsᴛ ʏᴀ sᴇɴᴅ ᴘᴏsᴛ ᴄʜᴜɴᴏ:</b></blockquote>",
             parse_mode="HTML",
             reply_markup=post_action_keyboard(),
         )
-        await q.answer()
         return
 
     if data == "show_btn_guide":
-        await q.message.reply_text(BUTTON_STEP_GUIDE, parse_mode="HTML", reply_markup=button_step_keyboard())
         await q.answer()
+        await q.message.reply_text(BUTTON_STEP_GUIDE, parse_mode="HTML", reply_markup=button_step_keyboard())
         return
 
     if data == "skip_buttons":
         context.user_data.setdefault("draft", {})["buttons"] = []
-        await _prompt_reactions(q.message, context)
         await q.answer("Skipped")
+        await _prompt_reactions(q.message, context)
         return
 
     if data == "show_react_guide":
         current = " ".join(load_state().get("reactions", DEFAULT_REACTIONS)) or "—"
+        await q.answer()
         await q.message.reply_text(
             REACTION_STEP_GUIDE.format(current=current),
             parse_mode="HTML",
             reply_markup=reaction_step_keyboard(),
         )
-        await q.answer()
         return
 
     if data == "show_stats":
-        await q.message.reply_text(_stats_text(), parse_mode="HTML", reply_markup=stats_keyboard())
         await q.answer()
+        await q.message.reply_text(_stats_text(), parse_mode="HTML", reply_markup=stats_keyboard())
         return
 
     if data == "full_guide":
+        await q.answer()
         await q.message.reply_text(
             FULL_GUIDE_TEXT,
             parse_mode="HTML",
             reply_markup=InlineKeyboardMarkup([[make_button(Btn("⬅️ ʙᴀᴄᴋ", callback_data="back_menu", style=random_style()))]]),
         )
-        await q.answer()
         return
 
     if data == "set_auto_reactions":
         current = " ".join(load_state().get("reactions", DEFAULT_REACTIONS))
         context.user_data["step"] = "wait_reactions"
+        await q.answer()
         await q.message.reply_text(
             f"<blockquote>🎭 <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ sᴇᴛᴛᴇʀ</b>\n• ᴄᴜʀʀᴇɴᴛ: <b>{current}</b>\n<code>💗 / 💗\n🥵 / 😅 / 💗</code></blockquote>",
             parse_mode="HTML",
             reply_markup=input_back_keyboard("back_menu"),
         )
-        await q.answer()
         return
 
     if data == "create_post":
@@ -806,43 +851,44 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             "reactions": False,
             "pin": False,
             "notify": True,
+            "spoiler": False,
             "buttons": [],
             "reaction_rows": [],
             "custom_reactions": [],
         }
         context.user_data["step"] = None
+        await q.answer()
         await q.message.reply_text(
             "<blockquote>🔔 <b>sᴀʙᴋᴏ ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴ ʙʜᴇᴊɴᴀ ʜᴀɪ ʏᴀ ɴʜɪ?</b></blockquote>",
             parse_mode="HTML",
             reply_markup=yes_no_keyboard("opt_notify", "back_menu"),
         )
-        await q.answer()
         return
 
     if data.startswith("opt_notify:"):
         context.user_data.setdefault("draft", {})["notify"] = data.endswith(":yes")
-        await _prompt_content(q.message, context)
         await q.answer()
+        await _prompt_content(q.message, context)
         return
 
     if data.startswith("opt_react:"):
         context.user_data.setdefault("draft", {})["reactions"] = data.endswith(":yes")
+        await q.answer()
         await q.message.reply_text(
             "<blockquote>📌 <b>ᴄᴏɴꜰɪʀᴍ ᴋᴀʀᴏ: ᴄʜᴀɴɴᴇʟ ᴍᴇ ᴘɪɴ ᴋᴀʀɴᴀ ʜᴀɪ ʏᴀ ɴʜɪ?</b></blockquote>",
             parse_mode="HTML",
             reply_markup=yes_no_keyboard("opt_pin", "back_react"),
         )
-        await q.answer()
         return
 
     if data.startswith("opt_pin:"):
         context.user_data.setdefault("draft", {})["pin"] = data.endswith(":yes")
+        await q.answer()
         await q.message.reply_text(
             "<blockquote>💾 <b>sᴀᴠᴇ ᴘᴏsᴛ ʏᴀ sᴇɴᴅ ᴘᴏsᴛ ᴄʜᴜɴᴏ:</b></blockquote>",
             parse_mode="HTML",
             reply_markup=post_action_keyboard(),
         )
-        await q.answer()
         return
 
     if data == "save_post":
@@ -853,12 +899,12 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         state = load_state()
         state["saved_posts"].append(dict(draft))
         save_state(state)
+        await q.answer("Saved!")
         await q.message.reply_text(
             "<blockquote>✅ <b>ᴘᴏsᴛ sᴀᴠᴇᴅ!</b></blockquote>",
             parse_mode="HTML",
             reply_markup=channel_help_menu(admin_channels),
         )
-        await q.answer("Saved!")
         return
 
     if data == "my_posts":
@@ -866,8 +912,8 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         if not posts:
             await q.answer("Koi saved post nahi hai.", show_alert=True)
             return
-        await q.message.reply_text("<blockquote>🗂️ <b>sᴀᴠᴇᴅ ᴘᴏsᴛs</b></blockquote>", parse_mode="HTML", reply_markup=saved_posts_keyboard(posts))
         await q.answer()
+        await q.message.reply_text("<blockquote>🗂️ <b>sᴀᴠᴇᴅ ᴘᴏsᴛs</b></blockquote>", parse_mode="HTML", reply_markup=saved_posts_keyboard(posts))
         return
 
     if data.startswith("load_post:"):
@@ -875,25 +921,27 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         posts = load_state().get("saved_posts", [])
         if 0 <= idx < len(posts):
             context.user_data["draft"] = dict(posts[idx])
+            await q.answer("Loaded!")
             await q.message.reply_text("<blockquote>📄 <b>ᴘᴏsᴛ ʟᴏᴀᴅᴇᴅ</b></blockquote>", parse_mode="HTML", reply_markup=post_action_keyboard())
-        await q.answer()
+        else:
+            await q.answer("Post not found.", show_alert=True)
         return
 
     if data == "edit_draft":
-        await _prompt_content(q.message, context)
         await q.answer()
+        await _prompt_content(q.message, context)
         return
 
     if data == "pick_send_target":
         if not context.user_data.get("draft") or not admin_channels:
             await q.answer("Draft ya admin channel missing hai.", show_alert=True)
             return
+        await q.answer()
         await q.message.reply_text(
             "<blockquote>sᴇʟᴇᴄᴛ ᴛʜᴇ ᴄʜᴀɴɴᴇʟ ʏᴏᴜ ᴡᴀɴᴛ ᴛᴏ sᴇɴᴅ ᴛʜᴇ ᴘᴏsᴛ ᴛᴏ</blockquote>",
             parse_mode="HTML",
             reply_markup=send_target_keyboard(admin_channels),
         )
-        await q.answer()
         return
 
     if data.startswith("ask_send:"):
@@ -903,12 +951,12 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             await q.answer("Channel nahi mila.", show_alert=True)
             return
         context.user_data["step"] = None
+        await q.answer()
         await q.message.reply_text(
             f"<blockquote>ʏᴏᴜ ᴀʀᴇ sᴇɴᴅɪɴɢ ᴛʜᴇ ᴘᴏsᴛ ɪɴ ᴛʜɪs ᴄʜᴀɴɴᴇʟ:\n• <b>{title}</b></blockquote>",
             parse_mode="HTML",
             reply_markup=confirm_channel_keyboard(cid),
         )
-        await q.answer()
         return
 
     if data.startswith("open_react_builder:"):
@@ -916,12 +964,12 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         context.user_data["step"] = "wait_post_reactions"
         context.user_data["react_target_cid"] = cid
         saved_rx = load_state().get("reactions", DEFAULT_REACTIONS)
+        await q.answer()
         await q.message.reply_text(
             REACTION_BUILDER_GUIDE,
             parse_mode="HTML",
             reply_markup=reaction_builder_keyboard(cid, saved_rx),
         )
-        await q.answer()
         return
 
     if data.startswith("apply_saved_react:"):
@@ -933,12 +981,12 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         draft["reaction_rows"] = [saved_rx[:2]] if saved_rx else []
         context.user_data["step"] = None
         title = admin_channels.get(cid, "Channel")
+        await q.answer("Reactions added!")
         await q.message.reply_text(
             f"<blockquote>✅ <b>ʀᴇᴀᴄᴛɪᴏɴs ᴀᴅᴅᴇᴅ</b>\n• <b>{title}</b></blockquote>",
             parse_mode="HTML",
             reply_markup=confirm_channel_keyboard(cid),
         )
-        await q.answer("Reactions added!")
         return
 
     if data.startswith("confirm_send:"):
@@ -947,25 +995,44 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         if not draft or cid not in admin_channels:
             await q.answer("Draft ya channel missing hai.", show_alert=True)
             return
-        await _publish_draft_to_channel(context, int(cid), draft)
+        title = admin_channels.get(cid, "")
+        try:
+            await _publish_draft_to_channel(context, int(cid), draft, channel_title=title)
+        except TelegramError as exc:
+            await q.answer("Send failed!", show_alert=True)
+            await q.message.reply_text(
+                f"<blockquote>❌ <b>sᴇɴᴅ ꜰᴀɪʟᴇᴅ</b>\n• ᴄʜᴀɴɴᴇʟ: <b>{title}</b>\n• ᴇʀʀᴏʀ: <code>{exc}</code></blockquote>",
+                parse_mode="HTML",
+                reply_markup=confirm_channel_keyboard(cid),
+            )
+            return
+        except Exception as exc:
+            await q.answer("Error!", show_alert=True)
+            await q.message.reply_text(
+                f"<blockquote>❌ <b>ᴇʀʀᴏʀ</b>\n<code>{exc}</code></blockquote>",
+                parse_mode="HTML",
+                reply_markup=confirm_channel_keyboard(cid),
+            )
+            return
+
         context.user_data["draft"] = None
+        await q.answer("Sent!")
         await q.message.reply_text(
             "<blockquote>🚀 <b>ᴘᴏsᴛ sᴇɴᴛ!</b></blockquote>",
             parse_mode="HTML",
             reply_markup=channel_help_menu(admin_channels),
         )
-        await q.answer("Sent!")
         return
 
     if data == "edit_post_link":
         context.user_data["step"] = "wait_edit_link"
         context.user_data.pop("pending_edit", None)
+        await q.answer()
         await q.message.reply_text(
             "<blockquote>✏️ <b>ᴇᴅɪᴛ ᴀʟʟ ᴘᴏsᴛ</b>\nᴊɪs ᴘᴏsᴛ ᴋᴏ ᴇᴅɪᴛ ᴋᴀʀɴᴀ ʜᴀɪ ᴜsᴋᴀ ʟɪɴᴋ ʙʜᴇᴊᴏ:</blockquote>",
             parse_mode="HTML",
             reply_markup=input_back_keyboard("back_menu"),
         )
-        await q.answer()
         return
 
     if data.startswith("edit_mode:"):
@@ -977,8 +1044,8 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             "media": "🖼️ <b>ɴᴀʏɪ ɪᴍɢ + ᴄᴀᴘᴛɪᴏɴ ʙʜᴇᴊᴏ:</b>",
             "caption": "📝 <b>ɴᴀʏᴀ ᴄᴀᴘᴛɪᴏɴ ʙʜᴇᴊᴏ:</b>",
         }
-        await q.message.reply_text(prompts[mode], parse_mode="HTML", reply_markup=input_back_keyboard("back_menu"))
         await q.answer()
+        await q.message.reply_text(prompts[mode], parse_mode="HTML", reply_markup=input_back_keyboard("back_menu"))
         return
 
     if data == "confirm_edit_post":
@@ -1034,42 +1101,42 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
 
         context.user_data.pop("pending_edit", None)
         context.user_data["step"] = None
+        await q.answer("Edited!")
         await q.message.reply_text(
             "<blockquote>✅ <b>ᴘᴏsᴛ ᴇᴅɪᴛ ʜᴏ ɢᴀʏᴀ!</b></blockquote>",
             parse_mode="HTML",
             reply_markup=channel_help_menu(admin_channels),
         )
-        await q.answer("Edited!")
         return
 
     if data == "cancel_edit_post":
         context.user_data.pop("pending_edit", None)
         context.user_data["step"] = None
+        await q.answer("Cancelled")
         await q.message.reply_text(
             "<blockquote>❌ <b>ᴇᴅɪᴛ ᴄᴀɴᴄᴇʟ ʜᴏ ɢᴀʏᴀ.</b></blockquote>",
             parse_mode="HTML",
             reply_markup=edit_type_keyboard(),
         )
-        await q.answer("Cancelled")
         return
 
     if data == "start_broadcast":
         context.user_data["step"] = "wait_broadcast"
+        await q.answer()
         await q.message.reply_text(
             "<blockquote>📣 <b>ᴘʀɪᴠᴀᴛᴇ ʙʀᴏᴀᴅᴄᴀsᴛ ᴍᴇssᴀɢᴇ ʙʜᴇᴊᴏ:</b></blockquote>",
             parse_mode="HTML",
             reply_markup=input_back_keyboard("back_menu"),
         )
-        await q.answer()
         return
 
     if data in ("menu_guide",):
+        await q.answer()
         await q.message.reply_text(
             FULL_GUIDE_TEXT,
             parse_mode="HTML",
             reply_markup=InlineKeyboardMarkup([[make_button(Btn("⬅️ ʙᴀᴄᴋ", callback_data="back_menu", style=random_style()))]]),
         )
-        await q.answer()
 
 
 async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -1137,8 +1204,12 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
 
     if step == "wait_content":
         draft = context.user_data.setdefault("draft", {})
+        has_media = bool(msg.photo or msg.video or msg.animation)
         draft["photo"] = msg.photo[-1].file_id if msg.photo else None
-        draft["caption"] = msg.caption_html if msg.photo else (msg.text_html or "")
+        draft["video"] = msg.video.file_id if msg.video else None
+        draft["animation"] = msg.animation.file_id if msg.animation else None
+        draft["spoiler"] = bool(getattr(msg, "has_media_spoiler", False))
+        draft["caption"] = msg.caption_html if has_media else (msg.text_html or "")
         await _prompt_buttons(msg, context)
         return
 
