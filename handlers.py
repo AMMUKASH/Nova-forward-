@@ -58,7 +58,7 @@ FULL_GUIDE_TEXT = (
     "<blockquote>"
     "📘 <b>ꜰᴜʟʟ ɢᴜɪᴅᴇ — ɴᴏᴠᴀ ꜰᴡᴅ ʙᴏᴛ</b>\n\n"
     "1️⃣ <b>ᴀᴅᴅ ᴄʜᴀɴɴᴇʟ</b>: ʙᴏᴛ ᴋᴏ ᴄʜᴀɴɴᴇʟ ᴍᴇ ᴀᴅᴍɪɴ ʙᴀɴᴀᴏ -> ᴀᴜᴛᴏ-ᴅᴇᴛᴇᴄᴛ ʜᴏɢᴀ (ɢʀᴏᴜᴘs ᴇxᴄʟᴜᴅᴇᴅ).\n"
-    "2️⃣ <b>ᴄʀᴇᴀᴛᴇ ᴘᴏsᴛs</b>: ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴ -> ᴍᴇᴅɪᴀ/ᴄᴀᴘᴛɪᴏɴ -> ʙᴜᴛᴛᴏɴs -> ʀᴇᴀᴄᴛɪᴏɴ -> ᴘɪɴ -> sᴀᴠᴇ/sᴇɴᴅ.\n"
+    "2️⃣ <b>ᴄʀᴇᴀᴛᴇ ᴘᴏsᴛs</b>: ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴ -> ᴍᴇᴅɪᴀ/sᴛɪᴄᴋᴇʀ/ᴄᴀᴘᴛɪᴏɴ -> ʙᴜᴛᴛᴏɴs -> ʀᴇᴀᴄᴛɪᴏɴ -> ᴘɪɴ -> sᴀᴠᴇ/sᴇɴᴅ.\n"
     "3️⃣ <b>ᴀᴜᴛᴏ ʀᴇᴀᴄᴛɪᴏɴ (/setreact)</b>: <code>💗 / 💗</code> ʏᴀ <code>🥵 / 😅 / 💗</code>\n"
     "4️⃣ <b>ʙᴜᴛᴛᴏɴs</b>: <code>Label - t.me/LinkExample &amp;&amp; Btn2 - popup: Alert</code>\n"
     "5️⃣ <b>ᴇᴅɪᴛ ᴀʟʟ ᴘᴏsᴛ</b>: ᴘᴏsᴛ ʟɪɴᴋ ʙʜᴇᴊᴏ -> ʙᴜᴛᴛᴏɴs / ɪᴍɢ+ᴄᴀᴘᴛɪᴏɴ / ᴄᴀᴘᴛɪᴏɴ.\n"
@@ -103,7 +103,7 @@ COMMAND_GUIDES: Dict[str, Tuple[str, str]] = {
     "create_post": (
         "<blockquote>"
         "✉️ <b>ᴄʀᴇᴀᴛᴇ ᴘᴏsᴛs — ɢᴜɪᴅᴇ</b>\n"
-        "• ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴ ᴄʜᴜɴᴏ -> ᴍᴇᴅɪᴀ/ᴄᴀᴘᴛɪᴏɴ ʙʜᴇᴊᴏ\n"
+        "• ɴᴏᴛɪꜰɪᴄᴀᴛɪᴏɴ ᴄʜᴜɴᴏ -> ᴍᴇᴅɪᴀ/sᴛɪᴄᴋᴇʀ/ᴄᴀᴘᴛɪᴏɴ ʙʜᴇᴊᴏ\n"
         "• ᴜɴʟɪᴍɪᴛᴇᴅ ʙᴜᴛᴛᴏɴs/ᴘᴏᴘᴜᴘs -> ʀᴇᴀᴄᴛɪᴏɴ -> ᴘɪɴ -> ᴄʜᴀɴɴᴇʟ ᴄᴏɴꜰɪʀᴍ"
         "</blockquote>",
         "create_post",
@@ -411,6 +411,13 @@ async def _publish_draft_to_channel(
     spoiler = bool(draft.get("spoiler"))
 
     async def _send_with_markup(markup):
+        if draft.get("sticker"):
+            return await context.bot.send_sticker(
+                chat_id=cid,
+                sticker=draft["sticker"],
+                reply_markup=markup,
+                disable_notification=not draft.get("notify", True),
+            )
         if draft.get("video"):
             return await context.bot.send_video(
                 chat_id=cid,
@@ -441,10 +448,12 @@ async def _publish_draft_to_channel(
                 reply_markup=markup,
                 disable_notification=not draft.get("notify", True),
             )
+        if not final_caption:
+            raise ValueError("Text must be non-empty")
         return await context.bot.send_message(
             chat_id=cid,
-            text=final_caption or " ",
-            parse_mode="HTML" if final_caption else None,
+            text=final_caption,
+            parse_mode="HTML",
             reply_markup=markup,
             disable_notification=not draft.get("notify", True),
         )
@@ -482,7 +491,7 @@ async def _publish_draft_to_channel(
 async def _prompt_content(message, context: ContextTypes.DEFAULT_TYPE) -> None:
     context.user_data["step"] = "wait_content"
     await message.reply_text(
-        "<blockquote>🖼️ <b>ᴘʜᴏᴛᴏ / ᴠɪᴅᴇᴏ / ɢɪꜰ (sᴘᴏɪʟᴇʀ ʙʜɪ sᴜᴘᴘᴏʀᴛᴇᴅ) + ᴄᴀᴘᴛɪᴏɴ ʏᴀ ᴏɴʟʏ ᴄᴀᴘᴛɪᴏɴ ʙʜᴇᴊᴏ:</b></blockquote>",
+        "<blockquote>🖼️ <b>ᴘʜᴏᴛᴏ / ᴠɪᴅᴇᴏ / ɢɪꜰ / sᴛɪᴄᴋᴇʀ (sᴘᴏɪʟᴇʀ ʙʜɪ sᴜᴘᴘᴏʀᴛᴇᴅ) + ᴄᴀᴘᴛɪᴏɴ ʏᴀ ᴏɴʟʏ ᴄᴀᴘᴛɪᴏɴ ʙʜᴇᴊᴏ:</b></blockquote>",
         parse_mode="HTML",
         reply_markup=input_back_keyboard("back_notify"),
     )
@@ -636,6 +645,7 @@ async def on_my_chat_member(update: Update, context: ContextTypes.DEFAULT_TYPE) 
             "pin": False,
             "notify": True,
             "spoiler": False,
+            "sticker": None,
             "buttons": [],
             "reaction_rows": [],
             "custom_reactions": [],
@@ -849,6 +859,7 @@ async def on_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
             "pin": False,
             "notify": True,
             "spoiler": False,
+            "sticker": None,
             "buttons": [],
             "reaction_rows": [],
             "custom_reactions": [],
@@ -1202,6 +1213,7 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     if step == "wait_content":
         draft = context.user_data.setdefault("draft", {})
         has_media = bool(msg.photo or msg.video or msg.animation)
+        draft["sticker"] = msg.sticker.file_id if msg.sticker else None
         draft["photo"] = msg.photo[-1].file_id if msg.photo else None
         draft["video"] = msg.video.file_id if msg.video else None
         draft["animation"] = msg.animation.file_id if msg.animation else None
